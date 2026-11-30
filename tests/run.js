@@ -94,6 +94,25 @@ ok('参数拟合降低对数损失', fitted.logLoss <= BKT.totalLogLoss(seqs, ba
   fitted.logLoss.toFixed(3) + ' vs ' + BKT.totalLogLoss(seqs, baseline).toFixed(3));
 ok('拟合结果参数在合法区间', fitted.params.pSlip >= 0 && fitted.params.pSlip <= 1 && fitted.params.pGuess >= 0 && fitted.params.pGuess <= 1);
 
+// 回归：带绝对时间戳的观测序列，拟合必须真正考虑遗忘间隔。
+// 修复前 lastT 初值为 0，首个绝对时间戳无法建立基线，days 恒为 0，
+// 导致 pForget 无法被拟合识别；这里验证长间隔序列的遗忘参数被学习到 > 0。
+(function () {
+  var day = 86400000, t0 = 1700000000000;
+  var spaced = [];
+  for (var s = 0; s < 12; s++) {
+    var obs = [];
+    for (var i = 0; i < 6; i++) obs.push({ correct: i % 2 === 0 ? 0 : 1, time: t0 + i * 20 * day });
+    spaced.push({ observations: obs });
+  }
+  var withForget = { pInit: 0.5, pTrans: 0.1, pSlip: 0.1, pGuess: 0.2, pForget: 0.25, pFloor: 0.05 };
+  // 观测为"很久复习一次"，遗忘强；检验 sequenceLogLoss 对 pForget 敏感（非恒定忽略间隔）。
+  var lossHigh = BKT.totalLogLoss(spaced, withForget);
+  var lossNoForget = BKT.totalLogLoss(spaced, Object.assign({}, withForget, { pForget: 0 }));
+  ok('拟合考虑遗忘间隔（长间隔下 pForget 改变损失）', Math.abs(lossHigh - lossNoForget) > 1e-6,
+    'Δloss=' + Math.abs(lossHigh - lossNoForget).toFixed(6));
+})();
+
 section('路径规划');
 var zero = {}; ids.forEach(function (id) { zero[id] = 0.1; });
 var plan = Planner.planPath({ nodes: D.knowledgePoints, mastery: zero, deadlineHours: 48 });
@@ -187,6 +206,36 @@ ok('复习写入队列状态', st.reviews['python-api'].repetitions >= 1);
 var report = Engine.getReport(st);
 ok('评估报告含全部指标', report.masteryPrediction && report.taskPassRate != null && report.learningTime && report.repetition && report.retention != null);
 ok('状态可持久化并读回', Engine.save(st, storage) && Engine.load(storage).attempts.length === 1);
+
+section('改进：重复学习比例与防刷分');
+// 真实验证序列：节点 a 首次通过后又被尝试一次 → 1 次重复学习；b 仅一次。
+var repReal = Metrics.repetitionRatio([], [], [
+  { nodeId: 'a', passed: true, time: 1 },
+  { nodeId: 'b', passed: true, time: 2 },
+  { nodeId: 'a', passed: false, time: 3 }
+]);
+ok('重复学习基于真实验证序列（非恒为 0）', repReal.source === 'attempts' && repReal.ratio > 0,
+   JSON.stringify(repReal));
+ok('重复学习统计次数与节点', repReal.repeatedAttempts === 1 && repReal.repeatedNodes === 1);
+// 首次失败后重试通过不算重复学习。
+var repRetry = Metrics.repetitionRatio([], [], [
+  { nodeId: 'a', passed: false, time: 1 }, { nodeId: 'a', passed: true, time: 2 }
+]);
+ok('失败后重试不计为重复学习', repRetry.ratio === 0);
+
+// 防刷分：同一 taskId 重复提交通过不再产生新观测/尝试。
+var anti = Engine.createState();
+var r1 = Engine.submitVerification(anti, 'python-api', { passed: true, type: 'code', taskId: 'v1' }, 1000);
+var pL1 = anti.mastery['python-api'], att1 = anti.attempts.length, obs1 = anti.history['python-api'].length;
+var r2 = Engine.submitVerification(anti, 'python-api', { passed: true, type: 'code', taskId: 'v1' }, 2000);
+ok('重复提交同一已通过任务被拒绝', r2.duplicate === true && r2.planChanged === false);
+ok('重复提交不增加尝试/观测', anti.attempts.length === att1 && anti.history['python-api'].length === obs1 &&
+   anti.mastery['python-api'] === pL1);
+ok('首次提交未被误判为重复', r1.duplicate !== true);
+// 首次未通过允许重试。
+var r3 = Engine.submitVerification(anti, 'tool-calling', { passed: false, type: 'code', taskId: 'v2' }, 3000);
+var r4 = Engine.submitVerification(anti, 'tool-calling', { passed: true, type: 'code', taskId: 'v2' }, 4000);
+ok('首次未通过允许重试通过', r3.duplicate !== true && r4.duplicate !== true && r4.pL > r3.pL);
 
 console.log('\n结果：' + pass + ' 通过 / ' + fail + ' 失败');
 process.exit(fail ? 1 : 0);

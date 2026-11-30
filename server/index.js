@@ -160,11 +160,15 @@ function createServer(options) {
     }
     return provider.chatJson(ragPrompt(question, Rag.buildContext(results)), { temperature: 0.3 })
       .then(function (r) {
+        // 可信引用：剔除模型编造的 [n] / used 编号，只返回真实检索到的来源。
+        var verified = Rag.filterCitations(r.answer, r.used, results);
         return {
           source: 'rag',
-          answer: String(r.answer || ''),
-          used: Array.isArray(r.used) ? r.used : [],
-          sources: Rag.collectSources(results)
+          answer: verified.answer,
+          used: verified.used,
+          sources: verified.sources,
+          grounded: verified.grounded,
+          droppedCitations: verified.dropped
         };
       });
   }

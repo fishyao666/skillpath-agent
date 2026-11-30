@@ -57,15 +57,43 @@
       deviation: planned ? (actual - planned) / planned : null };
   }
 
-  /** 重复学习比例：重复出现的知识点数 / 总知识点数 */
-  function repetitionRatio(path, completed) {
-    var ids = (path || []).map(function (x) { return typeof x === 'string' ? x : x.id; });
+  /**
+   * 重复学习比例。
+   *
+   * 优先用 attempts（真实验证尝试序列）度量：同一节点在完成首次验证后又出现
+   * 后续尝试，视为一次"重复学习"。ratio = 重复尝试次数 / 总尝试次数；
+   * repeatedNodes 为被重复学习的节点数，uniqueNodes 为尝试过的节点数。
+   *
+   * 兼容旧接口（仅传 completed）：沿用"重复出现的节点数 / 唯一节点数"，
+   * 供单元测试直接构造含重复的序列验证。
+   */
+  function repetitionRatio(path, completed, attempts) {
+    if (Array.isArray(attempts) && attempts.length) {
+      var firstPass = Object.create(null);   // nodeId -> 是否已在此前尝试中通过
+      var seen = Object.create(null);        // nodeId -> 尝试次数
+      var repeatedAttempts = 0;
+      attempts.forEach(function (a) {
+        var id = a && a.nodeId;
+        if (!id) return;
+        seen[id] = (seen[id] || 0) + 1;
+        // 在当前尝试之前该节点已被掌握，本次再次出现 → 重复学习。
+        if (firstPass[id]) repeatedAttempts++;
+        if (a.passed) firstPass[id] = true;
+      });
+      var uniqueNodes = Object.keys(seen).length;
+      var repeatedNodes = Object.keys(seen).filter(function (id) { return seen[id] > 1; }).length;
+      return { ratio: attempts.length ? repeatedAttempts / attempts.length : 0,
+               repeatedNodes: repeatedNodes, uniqueNodes: uniqueNodes,
+               repeatedAttempts: repeatedAttempts, totalAttempts: attempts.length,
+               source: 'attempts' };
+    }
     var done = (completed || []).map(function (x) { return typeof x === 'string' ? x : x.id; });
     var uniq = {};
     var repeats = 0;
     done.forEach(function (id) { if (uniq[id]) repeats++; else uniq[id] = true; });
     var total = Object.keys(uniq).length;
-    return { ratio: total ? repeats / total : 0, repeatedNodes: repeats, uniqueNodes: total };
+    return { ratio: total ? repeats / total : 0, repeatedNodes: repeats, uniqueNodes: total,
+             source: 'completed' };
   }
 
   function retentionRate(results) {
@@ -80,7 +108,7 @@
   function evaluate(data) {
     var d = data || {};
     var pairs = d.predictions || [];
-    var rep = repetitionRatio(d.path, d.completed);
+    var rep = repetitionRatio(d.path, d.completed, d.attempts);
     var time = learningTime(d.sessions);
     return {
       masteryPrediction: {

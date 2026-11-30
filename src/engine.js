@@ -25,6 +25,7 @@
       history: {},
       reviews: {},
       attempts: [],
+      attemptsIndex: {},   // taskId -> attempt 序号，防重复提交刷分
       sessions: [],
       predictions: [],
       completed: [],
@@ -129,12 +130,25 @@
 
   /**
    * 验证任务提交。result: {passed, type, taskId, detail}
+   *
+   * 防刷分：同一 taskId 只在首次通过时计入掌握度/完成状态；重复提交通过
+   * （或以更宽松的判定重交）返回 duplicate=true 且不产生新的 BKT 观测。
+   * 首次未通过允许重试——否则学习者无法纠正错误。
    */
   function submitVerification(state, id, result, now) {
     var t = now || Date.now();
     var correct = !!result.passed;
+    var taskKey = result.taskId ? (id + '::' + result.taskId) : null;
+    if (taskKey && state.attemptsIndex && state.attemptsIndex[taskKey]) {
+      return { pL: state.mastery[id], correct: true, duplicate: true,
+               planChanged: false, reason: 'task already passed' };
+    }
     var res = recordObservation(state, id, correct, { type: result.type || 'verify', taskId: result.taskId }, t);
     state.attempts.push({ nodeId: id, taskId: result.taskId || null, type: result.type || 'verify', passed: correct, time: t, detail: result.detail || null });
+    if (correct && taskKey) {
+      if (!state.attemptsIndex) state.attemptsIndex = {};
+      state.attemptsIndex[taskKey] = state.attempts.length;
+    }
     state.reviews[id] = Scheduler.review(state.reviews[id] || Scheduler.newRecord(id, state.schedulerCfg), correct, res.pL, t, state.schedulerCfg);
     if (correct && state.completed.indexOf(id) === -1) state.completed.push(id);
     if (state.activeSession && state.activeSession.nodeId === id) endSession(state, t);
@@ -168,6 +182,7 @@
       sessions: state.sessions,
       path: (state.plan && state.plan.steps) || [],
       completed: state.completed,
+      attempts: state.attempts,
       reviewResults: Object.keys(state.history).reduce(function (a, k) {
         return a.concat(state.history[k].filter(function (h) { return h.type === 'review'; })
           .map(function (h) { return { correct: h.correct }; }));

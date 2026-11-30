@@ -1121,6 +1121,10 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
       var o = seq.observations[i];
       var y = typeof o === 'number' ? o : (o.correct ? 1 : 0);
       var nowT = typeof o === 'number' ? 0 : (o.time || 0);
+      // 首个带时间的观测建立基线：此前 lastT 可能是 seq.startTime 或 0，
+      // 若不重置为 nowT，days 会错误地用绝对时间戳（巨大值）计算，
+      // 或全程为 0，导致拟合完全忽略遗忘间隔。
+      if (nowT && !lastT) lastT = nowT;
       var days = nowT && lastT ? (nowT - lastT) / 86400000 : 0;
       if (days > 0) lastT = nowT;
       var decayed = forget(pL, days, params);
@@ -1554,15 +1558,43 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
       deviation: planned ? (actual - planned) / planned : null };
   }
 
-  /** 重复学习比例：重复出现的知识点数 / 总知识点数 */
-  function repetitionRatio(path, completed) {
-    var ids = (path || []).map(function (x) { return typeof x === 'string' ? x : x.id; });
+  /**
+   * 重复学习比例。
+   *
+   * 优先用 attempts（真实验证尝试序列）度量：同一节点在完成首次验证后又出现
+   * 后续尝试，视为一次"重复学习"。ratio = 重复尝试次数 / 总尝试次数；
+   * repeatedNodes 为被重复学习的节点数，uniqueNodes 为尝试过的节点数。
+   *
+   * 兼容旧接口（仅传 completed）：沿用"重复出现的节点数 / 唯一节点数"，
+   * 供单元测试直接构造含重复的序列验证。
+   */
+  function repetitionRatio(path, completed, attempts) {
+    if (Array.isArray(attempts) && attempts.length) {
+      var firstPass = Object.create(null);   // nodeId -> 是否已在此前尝试中通过
+      var seen = Object.create(null);        // nodeId -> 尝试次数
+      var repeatedAttempts = 0;
+      attempts.forEach(function (a) {
+        var id = a && a.nodeId;
+        if (!id) return;
+        seen[id] = (seen[id] || 0) + 1;
+        // 在当前尝试之前该节点已被掌握，本次再次出现 → 重复学习。
+        if (firstPass[id]) repeatedAttempts++;
+        if (a.passed) firstPass[id] = true;
+      });
+      var uniqueNodes = Object.keys(seen).length;
+      var repeatedNodes = Object.keys(seen).filter(function (id) { return seen[id] > 1; }).length;
+      return { ratio: attempts.length ? repeatedAttempts / attempts.length : 0,
+               repeatedNodes: repeatedNodes, uniqueNodes: uniqueNodes,
+               repeatedAttempts: repeatedAttempts, totalAttempts: attempts.length,
+               source: 'attempts' };
+    }
     var done = (completed || []).map(function (x) { return typeof x === 'string' ? x : x.id; });
     var uniq = {};
     var repeats = 0;
     done.forEach(function (id) { if (uniq[id]) repeats++; else uniq[id] = true; });
     var total = Object.keys(uniq).length;
-    return { ratio: total ? repeats / total : 0, repeatedNodes: repeats, uniqueNodes: total };
+    return { ratio: total ? repeats / total : 0, repeatedNodes: repeats, uniqueNodes: total,
+             source: 'completed' };
   }
 
   function retentionRate(results) {
@@ -1577,7 +1609,7 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
   function evaluate(data) {
     var d = data || {};
     var pairs = d.predictions || [];
-    var rep = repetitionRatio(d.path, d.completed);
+    var rep = repetitionRatio(d.path, d.completed, d.attempts);
     var time = learningTime(d.sessions);
     return {
       masteryPrediction: {
@@ -1792,6 +1824,7 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
       history: {},
       reviews: {},
       attempts: [],
+      attemptsIndex: {},   // taskId -> attempt 序号，防重复提交刷分
       sessions: [],
       predictions: [],
       completed: [],
@@ -1896,12 +1929,25 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
 
   /**
    * 验证任务提交。result: {passed, type, taskId, detail}
+   *
+   * 防刷分：同一 taskId 只在首次通过时计入掌握度/完成状态；重复提交通过
+   * （或以更宽松的判定重交）返回 duplicate=true 且不产生新的 BKT 观测。
+   * 首次未通过允许重试——否则学习者无法纠正错误。
    */
   function submitVerification(state, id, result, now) {
     var t = now || Date.now();
     var correct = !!result.passed;
+    var taskKey = result.taskId ? (id + '::' + result.taskId) : null;
+    if (taskKey && state.attemptsIndex && state.attemptsIndex[taskKey]) {
+      return { pL: state.mastery[id], correct: true, duplicate: true,
+               planChanged: false, reason: 'task already passed' };
+    }
     var res = recordObservation(state, id, correct, { type: result.type || 'verify', taskId: result.taskId }, t);
     state.attempts.push({ nodeId: id, taskId: result.taskId || null, type: result.type || 'verify', passed: correct, time: t, detail: result.detail || null });
+    if (correct && taskKey) {
+      if (!state.attemptsIndex) state.attemptsIndex = {};
+      state.attemptsIndex[taskKey] = state.attempts.length;
+    }
     state.reviews[id] = Scheduler.review(state.reviews[id] || Scheduler.newRecord(id, state.schedulerCfg), correct, res.pL, t, state.schedulerCfg);
     if (correct && state.completed.indexOf(id) === -1) state.completed.push(id);
     if (state.activeSession && state.activeSession.nodeId === id) endSession(state, t);
@@ -1935,6 +1981,7 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
       sessions: state.sessions,
       path: (state.plan && state.plan.steps) || [],
       completed: state.completed,
+      attempts: state.attempts,
       reviewResults: Object.keys(state.history).reduce(function (a, k) {
         return a.concat(state.history[k].filter(function (h) { return h.type === 'review'; })
           .map(function (h) { return { correct: h.correct }; }));
@@ -2675,19 +2722,34 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
 
   /* ---------------- 沙箱执行 ---------------- */
 
+  /* 生成不可预测的随机 token：阻止其他窗口/脚本伪造 RESULT 消息冒充沙箱。 */
+  function randomToken() {
+    var arr = new Uint32Array(2);
+    if (globalThis.crypto && globalThis.crypto.getRandomValues) globalThis.crypto.getRandomValues(arr);
+    else { arr[0] = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+           arr[1] = Math.floor(Math.random() * 0xffffffff) >>> 0; }
+    return arr[0].toString(36) + '-' + arr[1].toString(36);
+  }
+
   function runSandbox(code, entry, tests, cb) {
     var iframe = document.getElementById('sandbox');
-    var token = ++sandboxToken;
+    // 保留自增序号用于诊断，但鉴权只用不可预测的随机 token。
+    sandboxToken += 1;
+    var token = randomToken();
+    var targetOrigin = location.origin === 'null' ? '*' : location.origin;
     function done(results) {
       if (sandboxHandler) { window.removeEventListener('message', sandboxHandler); sandboxHandler = null; }
+      sandboxHandler = null;
       cb(results);
     }
     sandboxHandler = function (e) {
       if (!e.data || e.data.type !== 'RESULT' || e.data.token !== token) return;
+      // 只接受来自本沙箱 iframe（srcdoc 的 origin 为 "null"）的消息。
+      if (e.source !== iframe.contentWindow || e.origin !== 'null') return;
       done(e.data.results);
     };
     window.addEventListener('message', sandboxHandler);
-    var runner = '<!DOCTYPE html><html><body><!-- token-' + token + ' --><script>' +
+    var runner = '<!DOCTYPE html><html><body><script>' +
       'window.addEventListener("message",function(e){var d=e.data||{};if(d.type!=="RUN")return;' +
       'var results=[];try{var factory=new Function(d.code+"\\n;return "+d.entry+";");var fn=factory();' +
       'if(typeof fn!=="function")throw new Error("入口不是函数");' +
@@ -2695,10 +2757,12 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
       'results.push({name:t.name,passed:JSON.stringify(got)===JSON.stringify(t.expected),got:got,expected:t.expected});}' +
       'catch(err){results.push({name:t.name,passed:false,error:String(err)});}}}' +
       'catch(err){results.push({name:"编译/定义失败",passed:false,error:String(err)});}' +
-      'parent.postMessage({type:"RESULT",token:d.token,results:results},"*");});' +
+      'parent.postMessage({type:"RESULT",token:d.token,results:results},d.targetOrigin);});' +
       '<\/script></body></html>';
     iframe.onload = function () {
-      iframe.contentWindow.postMessage({ type: 'RUN', code: code, entry: entry, tests: tests, token: token }, '*');
+      iframe.contentWindow.postMessage(
+        { type: 'RUN', code: code, entry: entry, tests: tests, token: token, targetOrigin: targetOrigin },
+        '*');  // srcdoc + sandbox 下 iframe 的 origin 为 "null"，只能用 '*' 投递。
     };
     iframe.srcdoc = runner;
     setTimeout(function () {
@@ -2787,7 +2851,10 @@ code { background: var(--surface-2); border: 1px solid var(--border); border-rad
       metric('任务通过率', Metrics.formatPercent(report.taskPassRate), report.sampleSize.attempts + ' 次验证尝试') +
       metric('实际学习时间', report.learningTime.actualMinutes + ' min', '计划 ' + report.learningTime.plannedMinutes + ' min · 偏差 ' +
         (report.learningTime.deviation == null ? '—' : pct(report.learningTime.deviation))) +
-      metric('重复学习比例', Metrics.formatPercent(report.repetition.ratio), report.repetition.repeatedNodes + ' / ' + report.repetition.uniqueNodes + ' 个节点被重复') +
+      metric('重复学习比例', Metrics.formatPercent(report.repetition.ratio),
+        report.repetition.source === 'attempts'
+          ? (report.repetition.repeatedAttempts + ' / ' + report.repetition.totalAttempts + ' 次验证属于已掌握节点的重复学习')
+          : (report.repetition.repeatedNodes + ' / ' + report.repetition.uniqueNodes + ' 个节点被重复')) +
       metric('知识保持率', Metrics.formatPercent(report.retention), report.sampleSize.reviews + ' 次间隔复习') +
       '</div>');
 

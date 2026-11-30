@@ -10,8 +10,11 @@ SkillPath is a browser-based learning prototype that schedules practice from lea
 
 - Topic planning and adaptive review scheduling.
 - Bayesian Knowledge Tracing (BKT) mastery estimates.
-- Learner progress metrics and local data handling.
-- Optional provider-backed AI and retrieval service.
+- Learner progress metrics and local data handling (repetition measured from real
+  verification attempts; duplicate task submissions rejected to prevent gaming).
+- Optional provider-backed AI and retrieval service with citation grounding
+  (hallucinated `[n]` markers and undeclared sources are filtered out).
+- Hardened iframe sandbox: random challenge token and origin/source checks.
 - Standalone HTML build workflow.
 
 ## Tech Stack

@@ -73,6 +73,10 @@
       var o = seq.observations[i];
       var y = typeof o === 'number' ? o : (o.correct ? 1 : 0);
       var nowT = typeof o === 'number' ? 0 : (o.time || 0);
+      // 首个带时间的观测建立基线：此前 lastT 可能是 seq.startTime 或 0，
+      // 若不重置为 nowT，days 会错误地用绝对时间戳（巨大值）计算，
+      // 或全程为 0，导致拟合完全忽略遗忘间隔。
+      if (nowT && !lastT) lastT = nowT;
       var days = nowT && lastT ? (nowT - lastT) / 86400000 : 0;
       if (days > 0) lastT = nowT;
       var decayed = forget(pL, days, params);

@@ -603,19 +603,34 @@
 
   /* ---------------- 沙箱执行 ---------------- */
 
+  /* 生成不可预测的随机 token：阻止其他窗口/脚本伪造 RESULT 消息冒充沙箱。 */
+  function randomToken() {
+    var arr = new Uint32Array(2);
+    if (globalThis.crypto && globalThis.crypto.getRandomValues) globalThis.crypto.getRandomValues(arr);
+    else { arr[0] = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+           arr[1] = Math.floor(Math.random() * 0xffffffff) >>> 0; }
+    return arr[0].toString(36) + '-' + arr[1].toString(36);
+  }
+
   function runSandbox(code, entry, tests, cb) {
     var iframe = document.getElementById('sandbox');
-    var token = ++sandboxToken;
+    // 保留自增序号用于诊断，但鉴权只用不可预测的随机 token。
+    sandboxToken += 1;
+    var token = randomToken();
+    var targetOrigin = location.origin === 'null' ? '*' : location.origin;
     function done(results) {
       if (sandboxHandler) { window.removeEventListener('message', sandboxHandler); sandboxHandler = null; }
+      sandboxHandler = null;
       cb(results);
     }
     sandboxHandler = function (e) {
       if (!e.data || e.data.type !== 'RESULT' || e.data.token !== token) return;
+      // 只接受来自本沙箱 iframe（srcdoc 的 origin 为 "null"）的消息。
+      if (e.source !== iframe.contentWindow || e.origin !== 'null') return;
       done(e.data.results);
     };
     window.addEventListener('message', sandboxHandler);
-    var runner = '<!DOCTYPE html><html><body><!-- token-' + token + ' --><script>' +
+    var runner = '<!DOCTYPE html><html><body><script>' +
       'window.addEventListener("message",function(e){var d=e.data||{};if(d.type!=="RUN")return;' +
       'var results=[];try{var factory=new Function(d.code+"\\n;return "+d.entry+";");var fn=factory();' +
       'if(typeof fn!=="function")throw new Error("入口不是函数");' +
@@ -623,10 +638,12 @@
       'results.push({name:t.name,passed:JSON.stringify(got)===JSON.stringify(t.expected),got:got,expected:t.expected});}' +
       'catch(err){results.push({name:t.name,passed:false,error:String(err)});}}}' +
       'catch(err){results.push({name:"编译/定义失败",passed:false,error:String(err)});}' +
-      'parent.postMessage({type:"RESULT",token:d.token,results:results},"*");});' +
+      'parent.postMessage({type:"RESULT",token:d.token,results:results},d.targetOrigin);});' +
       '<\/script></body></html>';
     iframe.onload = function () {
-      iframe.contentWindow.postMessage({ type: 'RUN', code: code, entry: entry, tests: tests, token: token }, '*');
+      iframe.contentWindow.postMessage(
+        { type: 'RUN', code: code, entry: entry, tests: tests, token: token, targetOrigin: targetOrigin },
+        '*');  // srcdoc + sandbox 下 iframe 的 origin 为 "null"，只能用 '*' 投递。
     };
     iframe.srcdoc = runner;
     setTimeout(function () {
@@ -715,7 +732,10 @@
       metric('任务通过率', Metrics.formatPercent(report.taskPassRate), report.sampleSize.attempts + ' 次验证尝试') +
       metric('实际学习时间', report.learningTime.actualMinutes + ' min', '计划 ' + report.learningTime.plannedMinutes + ' min · 偏差 ' +
         (report.learningTime.deviation == null ? '—' : pct(report.learningTime.deviation))) +
-      metric('重复学习比例', Metrics.formatPercent(report.repetition.ratio), report.repetition.repeatedNodes + ' / ' + report.repetition.uniqueNodes + ' 个节点被重复') +
+      metric('重复学习比例', Metrics.formatPercent(report.repetition.ratio),
+        report.repetition.source === 'attempts'
+          ? (report.repetition.repeatedAttempts + ' / ' + report.repetition.totalAttempts + ' 次验证属于已掌握节点的重复学习')
+          : (report.repetition.repeatedNodes + ' / ' + report.repetition.uniqueNodes + ' 个节点被重复')) +
       metric('知识保持率', Metrics.formatPercent(report.retention), report.sampleSize.reviews + ' 次间隔复习') +
       '</div>');
 

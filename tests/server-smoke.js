@@ -68,6 +68,19 @@ function request(server, method, urlPath, body) {
   sources.forEach(function (s) { unique[s.url] = 1; });
   ok('引用来源已去重', sources.length === Object.keys(unique).length);
 
+  section('RAG 可信引用 / 幻觉剔除');
+  var grounded = Rag.filterCitations('ReAct 结合推理与行动 [1]。', [1], results);
+  ok('有效引用被保留', grounded.grounded === true && grounded.used.length === 1 && grounded.sources.length > 0);
+  var hallucinated = Rag.filterCitations('据研究 [1] 与 [9]，另有虚构来源 [2]。', [1, 9], results);
+  ok('不存在的来源编号被剔除', hallucinated.dropped.some(function (d) {
+    return d.ref === 9 && d.type === 'unknown-source';
+  }));
+  ok('不存在编号的标注从答案移除', hallucinated.answer.indexOf('[9]') === -1);
+  ok('保留真实来源并标记落地', hallucinated.grounded === true && hallucinated.used.indexOf(1) !== -1 &&
+     hallucinated.used.indexOf(9) === -1);
+  var undeclared = Rag.filterCitations('答案含 [1]。', [], results);
+  ok('未声明的标注被剔除且不可信', undeclared.grounded === false && undeclared.answer.indexOf('[1]') === -1);
+
   section('Provider');
   ok('解析裸 JSON', Provider.extractJson('{"a":1}').a === 1);
   ok('解析 Markdown 代码块 JSON', Provider.extractJson('```json\n{"a":2}\n```').a === 2);
@@ -88,7 +101,8 @@ function request(server, method, urlPath, body) {
       if (/知识点：/.test(last)) {
         return Promise.resolve({ content: '讲解正文', sources: [{ label: '公开来源' }], note: '说明' });
       }
-      return Promise.resolve({ answer: '答案 [1]', used: [1] });
+      // 模拟模型幻觉：标注 [1]（有效）和 [99]（不存在）。
+      return Promise.resolve({ answer: '答案 [1]，另有 99 [99]。', used: [1, 99] });
     }
   };
   var server = await start(App.createServer({ provider: fake, envFile: '/nonexistent-env-file' }));
@@ -110,6 +124,10 @@ function request(server, method, urlPath, body) {
 
   var ragAnswer = await request(server, 'POST', '/api/rag-query', { question: 'ReAct 是什么' });
   ok('RAG 端点返回引用来源', ragAnswer.status === 200 && ragAnswer.json.sources.length > 0);
+  ok('RAG 端点剔除幻觉引用 [99]', ragAnswer.json.answer.indexOf('[99]') === -1 &&
+     ragAnswer.json.used.indexOf(99) === -1 && ragAnswer.json.grounded === true);
+  ok('RAG 端点报告被剔除的引用', Array.isArray(ragAnswer.json.droppedCitations) &&
+     ragAnswer.json.droppedCitations.length > 0);
 
   var preflight = await request(server, 'OPTIONS', '/api/score-explain');
   ok('OPTIONS 预检返回 204', preflight.status === 204);
