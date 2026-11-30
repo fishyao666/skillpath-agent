@@ -1,0 +1,3157 @@
+<!-- SkillPath 单文件预览版 · 由 tools/build-standalone.js 生成 · 2026-11-30 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillPath · 自适应学习与知识掌握评估</title>
+  <style>
+/* SkillPath styles · inlined */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #fafbfc;
+  --border: #e2e6eb;
+  --border-strong: #cbd2da;
+  --text: #1f2733;
+  --text-2: #5b6675;
+  --text-3: #8a95a3;
+  --accent: #2f6df6;
+  --accent-soft: #eaf1ff;
+  --green: #16864f;
+  --green-soft: #e6f5ed;
+  --amber: #b8730c;
+  --amber-soft: #fdf2df;
+  --red: #cf3b3b;
+  --red-soft: #fdeaea;
+  --blue: #2563a6;
+  --blue-soft: #e8f1fb;
+  --purple: #7157c7;
+  --purple-soft: #f0ecfb;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(20, 30, 50, .04), 0 8px 24px rgba(20, 30, 50, .04);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  height: 64px; flex: 0 0 64px; background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 18px; letter-spacing: -.5px;
+}
+.brand-title { font-weight: 750; font-size: 17px; letter-spacing: -.2px; line-height: 1.2; }
+.brand-sub { color: var(--text-3); font-size: 11px; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.deadline-control {
+  display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px;
+}
+.deadline-control input { width: 56px; border: 0; background: transparent; outline: none; font-weight: 650; color: var(--text); }
+
+.btn {
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; transition: .15s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #255dd6; color: #fff; }
+.btn.ghost { background: transparent; }
+.btn.danger-ghost { background: transparent; border-color: transparent; color: var(--text-3); }
+.btn.danger-ghost:hover { color: var(--red); border-color: var(--red-soft); }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.layout { flex: 1; display: grid; grid-template-columns: 232px minmax(0, 1fr) 264px; gap: 0; }
+.sidebar {
+  background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px 14px;
+  display: flex; flex-direction: column; gap: 18px; min-height: calc(100vh - 64px);
+}
+.goal-card { background: var(--accent-soft); border: 1px solid #d9e6ff; border-radius: var(--radius); padding: 12px 13px; }
+.goal-label { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: .04em; }
+.goal-title { font-weight: 700; font-size: 14px; margin-top: 3px; }
+.goal-meta { font-size: 11.5px; color: var(--text-2); margin-top: 5px; }
+.nav-list { display: flex; flex-direction: column; gap: 3px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: transparent; border: 0; border-radius: 9px; padding: 9px 10px; font-size: 13px; color: var(--text-2); font-weight: 550;
+}
+.nav-item:hover { background: var(--surface-2); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.nav-num { width: 20px; height: 20px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; font-size: 11px; flex: 0 0 auto; }
+.nav-item.active .nav-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.nav-dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+.nav-dot.done { background: var(--green); }
+.nav-dot.live { background: var(--amber); }
+.section-label { font-size: 11px; font-weight: 700; color: var(--text-3); letter-spacing: .06em; margin-bottom: 9px; }
+.sidebar-section { min-height: 0; }
+.mini-mastery { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; padding-right: 3px; }
+.mini-row { display: grid; grid-template-columns: 1fr 34px; gap: 7px; align-items: center; font-size: 11.5px; }
+.mini-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.mini-bar { grid-column: 1 / -1; height: 4px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.mini-bar > i { display: block; height: 100%; border-radius: 3px; }
+.mini-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.sidebar-footer { margin-top: auto; display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text-3); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+.main { padding: 26px 30px 60px; min-width: 0; max-width: 1180px; }
+.aside { border-left: 1px solid var(--border); background: var(--surface); padding: 22px 18px; min-height: calc(100vh - 64px); }
+.insights { display: flex; flex-direction: column; gap: 10px; }
+.insight { border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 8px 8px 0; padding: 8px 10px; font-size: 12px; color: var(--text-2); }
+.insight.warn { border-left-color: var(--amber); }
+.insight.risk { border-left-color: var(--red); }
+.insight.good { border-left-color: var(--green); }
+.insight b { color: var(--text); }
+
+.page-head { margin-bottom: 20px; }
+.eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+h1 { font-size: 24px; letter-spacing: -.4px; margin: 4px 0 6px; line-height: 1.3; }
+h2 { font-size: 16px; margin: 0 0 12px; letter-spacing: -.2px; }
+h3 { font-size: 13.5px; margin: 0 0 8px; }
+.lead { color: var(--text-2); margin: 0; max-width: 760px; font-size: 13.5px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px; }
+.card.tight { padding: 14px 16px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.card-head h2 { margin: 0; }
+.muted { color: var(--text-3); }
+.small { font-size: 12px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stat-label { font-size: 11px; color: var(--text-3); font-weight: 650; }
+.stat-value { font-size: 23px; font-weight: 750; letter-spacing: -.5px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.stat-note { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+.progress { height: 7px; background: var(--border); border-radius: 5px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--accent); border-radius: 5px; transition: width .3s; }
+.progress.green > i { background: var(--green); }
+.progress.amber > i { background: var(--amber); }
+
+.q-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; background: var(--surface); }
+.q-card.answered { background: var(--surface-2); }
+.q-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.q-title { font-weight: 650; font-size: 13.5px; }
+.q-index { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.options { display: grid; gap: 6px; margin-top: 10px; }
+.opt { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 13px; background: #fff; }
+.opt:hover { border-color: var(--accent); }
+.opt input { margin: 3px 0 0; accent-color: var(--accent); }
+.opt.correct { border-color: var(--green); background: var(--green-soft); }
+.opt.wrong { border-color: var(--red); background: var(--red-soft); }
+.q-feedback { margin-top: 10px; font-size: 12.5px; padding: 9px 11px; border-radius: 8px; }
+.q-feedback.ok { background: var(--green-soft); color: #12613a; }
+.q-feedback.no { background: var(--red-soft); color: #a12c2c; }
+
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 20px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); }
+.tag.green { background: var(--green-soft); border-color: #c8e8d7; color: var(--green); }
+.tag.amber { background: var(--amber-soft); border-color: #f2dfb8; color: var(--amber); }
+.tag.red { background: var(--red-soft); border-color: #f3cece; color: var(--red); }
+.tag.blue { background: var(--blue-soft); border-color: #cfe2f6; color: var(--blue); }
+.tag.purple { background: var(--purple-soft); border-color: #ddd4f5; color: var(--purple); }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.graph-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.graph-svg { display: block; min-width: 760px; }
+.graph-node { cursor: pointer; }
+.graph-node rect { transition: .15s; }
+.graph-node:hover rect { stroke-width: 2.5; }
+
+.step-list { display: flex; flex-direction: column; gap: 8px; }
+.step { display: grid; grid-template-columns: 30px 1fr auto; gap: 11px; align-items: center; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; background: #fff; }
+.step.active { border-color: var(--accent); background: var(--accent-soft); }
+.step.done { opacity: .72; }
+.step-num { width: 26px; height: 26px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.step.active .step-num { background: var(--accent); color: #fff; border-color: var(--accent); }
+.step-name { font-weight: 650; font-size: 13px; }
+.step-reason { font-size: 11.5px; color: var(--text-3); }
+.step-meta { text-align: right; font-size: 11.5px; color: var(--text-2); white-space: nowrap; }
+.over-budget { color: var(--red); font-weight: 650; }
+
+.split { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.pick-list { display: flex; flex-direction: column; gap: 5px; }
+.pick { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 8px; border: 1px solid transparent; background: transparent; width: 100%; text-align: left; font-size: 12.5px; }
+.pick:hover { background: var(--surface-2); }
+.pick.active { background: var(--accent-soft); border-color: #d9e6ff; color: var(--accent); font-weight: 650; }
+.pick-bar { width: 34px; height: 4px; border-radius: 3px; background: var(--border); overflow: hidden; flex: 0 0 auto; }
+.pick-bar > i { display: block; height: 100%; }
+
+.obj-list { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 13px; }
+.material { border-left: 3px solid var(--accent); background: var(--surface-2); padding: 11px 13px; border-radius: 0 8px 8px 0; font-size: 13px; color: var(--text-2); }
+.cite-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.cite { font-size: 11px; color: var(--blue); background: var(--blue-soft); border: 1px solid #d6e7f8; border-radius: 6px; padding: 3px 8px; }
+
+.editor { width: 100%; min-height: 190px; resize: vertical; border: 1px solid var(--border-strong); border-radius: 8px; padding: 11px 13px; background: #fbfcfd; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; line-height: 1.55; outline: none; }
+.editor:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,109,246,.09); }
+.textarea { width: 100%; min-height: 100px; resize: vertical; border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; background: #fff; font-size: 13px; outline: none; }
+.textarea:focus { border-color: var(--accent); }
+.check-list { display: flex; flex-direction: column; gap: 7px; }
+.check { display: flex; gap: 9px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 13px; }
+.check:hover { border-color: var(--accent); }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.check.checked { background: var(--green-soft); border-color: #c8e8d7; }
+.rubric-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; padding: 5px 0; border-bottom: 1px dashed var(--border); }
+.rubric-row:last-child { border-bottom: 0; }
+.score-pill { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--text-3); }
+.score-pill.hit { background: var(--green-soft); color: var(--green); }
+
+.result-box { border-radius: 9px; padding: 11px 13px; font-size: 12.5px; margin-top: 10px; }
+.result-box.ok { background: var(--green-soft); color: #12613a; border: 1px solid #c8e8d7; }
+.result-box.no { background: var(--red-soft); color: #a12c2c; border: 1px solid #f3cece; }
+.test-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; }
+.test-row .pass { color: var(--green); }
+.test-row .fail { color: var(--red); }
+
+.review-card { border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; background: #fff; margin-bottom: 9px; }
+.risk-meter { height: 5px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.risk-meter > i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--red)); }
+
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.metric { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface); }
+.metric-name { font-size: 11.5px; color: var(--text-3); font-weight: 650; }
+.metric-value { font-size: 25px; font-weight: 750; letter-spacing: -.5px; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.metric-desc { font-size: 11.5px; color: var(--text-3); }
+
+.table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.table th { color: var(--text-3); font-weight: 650; font-size: 11px; letter-spacing: .03em; }
+.table tr:last-child td { border-bottom: 0; }
+.table td.num { font-variant-numeric: tabular-nums; }
+
+.empty { text-align: center; padding: 36px 16px; color: var(--text-3); font-size: 13px; }
+.empty b { display: block; color: var(--text-2); font-size: 15px; margin-bottom: 5px; }
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.sandbox { display: none; }
+.notice { background: var(--amber-soft); border: 1px solid #f2dfb8; color: #8a5808; border-radius: 9px; padding: 10px 12px; font-size: 12px; margin-bottom: 14px; }
+
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: 210px minmax(0, 1fr); }
+  .aside { display: none; }
+}
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { min-height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+  .mini-mastery { display: none; }
+  .main { padding: 18px 16px 40px; }
+  .split { grid-template-columns: 1fr; }
+  .topbar { padding: 0 12px; }
+  .brand-sub { display: none; }
+  .deadline-control span:first-child { display: none; }
+}
+
+/* ==================== 首页 / 登录 ==================== */
+[hidden] { display: none !important; }
+.btn.lg { padding: 11px 20px; font-size: 14px; border-radius: 9px; }
+.btn.block { display: block; width: 100%; }
+.text-link { color: var(--accent); font-weight: 650; font-size: 13px; }
+
+.landing { background: #fff; min-height: 100vh; }
+.landing-nav {
+  height: 74px; max-width: 1180px; margin: 0 auto; padding: 0 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+}
+.landing-brand { display: flex; align-items: center; gap: 11px; }
+.landing-links { display: flex; gap: 28px; }
+.landing-links a { color: var(--text-2); font-size: 13.5px; font-weight: 550; }
+.landing-links a:hover { color: var(--accent); text-decoration: none; }
+.landing-actions { display: flex; gap: 8px; }
+
+.hero {
+  max-width: 1180px; margin: 0 auto; padding: 66px 28px 86px;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 60px; align-items: center;
+}
+.hero-eyebrow { display: inline-block; color: var(--accent); background: var(--accent-soft); border-radius: 20px; padding: 5px 12px; font-size: 11.5px; font-weight: 750; letter-spacing: .04em; }
+.hero h1 { font-size: 44px; line-height: 1.28; letter-spacing: -1.4px; margin: 18px 0 16px; font-weight: 780; }
+.hero h1 span { color: var(--accent); }
+.hero-lead { color: var(--text-2); font-size: 15px; line-height: 1.85; max-width: 570px; margin: 0 0 26px; }
+.hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.hero-note { margin-top: 18px; font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 8px; }
+
+.hero-visual { position: relative; }
+.mock-window { background: #fff; border: 1px solid var(--border); border-radius: 15px; box-shadow: 0 24px 60px rgba(30,45,75,.10); overflow: hidden; }
+.mock-top { height: 40px; background: var(--surface-2); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; padding: 0 14px; }
+.mock-dot { width: 8px; height: 8px; border-radius: 50%; background: #d8dee6; }
+.mock-title { margin-left: 10px; font-size: 11.5px; color: var(--text-3); font-weight: 650; }
+.mock-body { padding: 16px; }
+.mock-row { display: grid; grid-template-columns: 52px 1fr 36px; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 8px; font-size: 12.5px; margin-bottom: 6px; border: 1px solid transparent; }
+.mock-row.active { background: var(--accent-soft); border-color: #d9e6ff; font-weight: 650; }
+.mock-tag { font-size: 10.5px; font-weight: 750; text-align: center; padding: 2px 0; border-radius: 5px; }
+.mock-tag.green { background: var(--green-soft); color: var(--green); }
+.mock-tag.red { background: var(--red-soft); color: var(--red); }
+.mock-tag.amber { background: var(--amber-soft); color: var(--amber); }
+.mock-p { text-align: right; color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+.mock-divider { height: 1px; background: var(--border); margin: 14px 0 12px; }
+.mock-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mock-foot div { display: flex; flex-direction: column; gap: 2px; }
+.mock-foot small { font-size: 10.5px; color: var(--text-3); }
+.mock-foot b { font-size: 14px; }
+.mock-foot .mock-alert { color: var(--red); }
+.mock-float { position: absolute; right: -16px; bottom: -20px; background: #fff; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(30,45,75,.10); border-radius: 9px; padding: 9px 13px; font-size: 11.5px; color: var(--green); font-weight: 650; }
+
+.landing-section { max-width: 1180px; margin: 0 auto; padding: 74px 28px; }
+.landing-section.alt { background: var(--surface-2); max-width: none; padding-left: max(28px, calc((100vw - 1124px) / 2)); padding-right: max(28px, calc((100vw - 1124px) / 2)); }
+.section-heading { text-align: center; max-width: 660px; margin: 0 auto 38px; }
+.section-heading h2 { font-size: 28px; letter-spacing: -.7px; margin: 9px 0; }
+.section-heading p { color: var(--text-2); margin: 0; font-size: 14px; }
+.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.feat { border: 1px solid var(--border); border-radius: 13px; padding: 22px; background: #fff; }
+.feat-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.feat h3 { font-size: 15px; margin-bottom: 6px; }
+.feat p { color: var(--text-2); font-size: 12.5px; line-height: 1.75; margin: 0; }
+.flow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.flow-step { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.flow-step span { font-size: 11px; font-weight: 800; color: var(--accent); letter-spacing: .08em; }
+.flow-step h3 { font-size: 14.5px; margin: 8px 0 6px; }
+.flow-step p { font-size: 12.5px; color: var(--text-2); line-height: 1.7; margin: 0; }
+.research-grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 44px; align-items: center; }
+.research-grid h2 { font-size: 25px; line-height: 1.5; letter-spacing: -.4px; margin: 10px 0 12px; }
+.research-grid p { color: var(--text-2); font-size: 13.5px; line-height: 1.8; margin-bottom: 14px; }
+.research-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.research-metrics div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 18px; display: flex; flex-direction: column; gap: 3px; }
+.research-metrics b { font-size: 28px; letter-spacing: -.6px; }
+.research-metrics span { font-size: 11.5px; color: var(--text-3); }
+.landing-cta { background: var(--accent); color: #fff; text-align: center; padding: 60px 24px; }
+.landing-cta h2 { font-size: 28px; letter-spacing: -.6px; margin-bottom: 8px; }
+.landing-cta p { opacity: .85; font-size: 14px; margin-bottom: 22px; }
+.landing-cta .btn.ghost, .landing-cta .btn:not(.primary) { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.45); color: #fff; }
+.landing-cta .btn.primary { background: #fff; color: var(--accent); border-color: #fff; }
+.landing-footer { max-width: 1180px; margin: 0 auto; padding: 24px 28px; display: flex; justify-content: space-between; gap: 14px; font-size: 11.5px; color: var(--text-3); }
+
+.auth-view { min-height: 100vh; background: var(--bg); }
+.auth-top { max-width: 1100px; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+.auth-card { width: min(420px, calc(100vw - 32px)); margin: 26px auto 70px; background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 30px 30px 26px; }
+.auth-head { text-align: center; margin-bottom: 18px; }
+.auth-head h1 { font-size: 23px; margin-bottom: 4px; }
+.auth-head p { color: var(--text-3); font-size: 12.5px; margin: 0; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-2); border-radius: 9px; padding: 4px; margin-bottom: 20px; }
+.auth-tab { border: 0; background: transparent; padding: 8px; border-radius: 7px; font-size: 13px; font-weight: 650; color: var(--text-2); }
+.auth-tab.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.form-field { margin-bottom: 13px; }
+.form-field label { display: block; font-size: 11.5px; font-weight: 650; color: var(--text-2); margin-bottom: 5px; }
+.form-field input { width: 100%; border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; font-size: 13px; outline: none; background: #fff; }
+.form-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,109,246,.09); }
+.auth-error { background: var(--red-soft); color: #a12c2c; border: 1px solid #f3cece; border-radius: 8px; padding: 9px 11px; font-size: 12px; margin-bottom: 12px; }
+.auth-divider { position: relative; text-align: center; margin: 18px 0; color: var(--text-3); font-size: 11px; }
+.auth-divider:before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border); }
+.auth-divider span { position: relative; background: #fff; padding: 0 10px; }
+.auth-note { font-size: 11px; color: var(--text-3); text-align: center; line-height: 1.65; margin: 16px 0 0; }
+
+.user-area { position: relative; }
+.user-chip { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px 4px 4px; font-size: 12px; font-weight: 650; }
+.user-chip:hover { border-color: var(--accent); }
+.avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 11px; }
+.chev { color: var(--text-3); font-size: 10px; }
+.user-menu { position: absolute; right: 0; top: 38px; z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 32px rgba(20,30,50,.12); min-width: 164px; padding: 5px; }
+.user-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: 7px; font-size: 12.5px; }
+.user-menu button:hover { background: var(--surface-2); }
+.user-menu button.danger { color: var(--red); }
+
+/* ==================== 总览 / 设置 ==================== */
+.home-hero { background: linear-gradient(120deg, #eef4ff, #fff 65%); border: 1px solid #dce8ff; border-radius: 14px; padding: 24px 26px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.home-hero h1 { font-size: 24px; margin-bottom: 4px; }
+.home-hero p { color: var(--text-2); font-size: 13px; margin: 0; }
+.home-hero .btn { flex: 0 0 auto; }
+.home-ring { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) var(--ring, 0%), var(--border) 0); position: relative; flex: 0 0 auto; }
+.home-ring:after { content: ''; position: absolute; inset: 7px; background: #fff; border-radius: 50%; }
+.home-ring span { position: relative; z-index: 1; font-size: 14px; font-weight: 750; }
+.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.quick { border: 1px solid var(--border); border-radius: 11px; padding: 16px; background: #fff; text-align: left; }
+.quick:hover { border-color: var(--accent); }
+.quick .quick-icon { font-size: 18px; color: var(--accent); }
+.quick b { display: block; font-size: 13.5px; margin: 6px 0 3px; }
+.quick span { font-size: 11.5px; color: var(--text-3); }
+.activity-row { display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.activity-row:last-child { border-bottom: 0; }
+.setting-row { display: grid; grid-template-columns: 200px 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--border); align-items: start; }
+.setting-row:last-child { border-bottom: 0; }
+.setting-label b { display: block; font-size: 13px; }
+.setting-label span { font-size: 11.5px; color: var(--text-3); }
+.setting-row input[type=text], .setting-row input[type=number] { border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; font-size: 13px; width: 100%; max-width: 320px; outline: none; }
+.setting-row input:focus { border-color: var(--accent); }
+.danger-zone { border: 1px solid #f3cece; background: var(--red-soft); border-radius: 10px; padding: 14px 16px; }
+.danger-zone h3 { color: #a12c2c; }
+.ai-input { flex: 1; min-width: 0; border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; outline: none; }
+.ai-input:focus { border-color: var(--accent); }
+.ai-material { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 12px 14px; border-radius: 0 8px 8px 0; white-space: pre-wrap; line-height: 1.8; }
+.ai-feedback { margin-top: 10px; padding: 10px 12px; background: var(--purple-soft); border-radius: 8px; font-size: 13px; line-height: 1.7; }
+code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; padding-top: 44px; }
+  .hero-visual { max-width: 560px; }
+  .feat-grid, .flow-grid, .quick-grid { grid-template-columns: repeat(2, 1fr); }
+  .research-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .landing-links, .landing-actions .btn.ghost { display: none; }
+  .hero h1 { font-size: 32px; }
+  .feat-grid, .flow-grid, .quick-grid { grid-template-columns: 1fr; }
+  .setting-row { grid-template-columns: 1fr; gap: 7px; }
+  .user-chip #userName { display: none; }
+  .mock-float { display: none; }
+}
+
+</style>
+</head>
+<body>
+<script>
+(function () {
+  try { window.localStorage.setItem("__sp_probe", "1"); window.localStorage.removeItem("__sp_probe"); }
+  catch (e) {
+    var mem = {};
+    Object.defineProperty(window, "localStorage", { configurable: true, value: {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); },
+      removeItem: function (k) { delete mem[k]; },
+      clear: function () { mem = {}; }
+    } });
+  }
+})();
+</script>
+
+
+<!-- ============ 产品首页 ============ -->
+<section id="landingView" class="landing">
+  <header class="landing-nav">
+    <div class="landing-brand">
+      <div class="brand-mark">S</div>
+      <div><div class="brand-title">SkillPath</div><div class="brand-sub">Learn what you don't know</div></div>
+    </div>
+    <nav class="landing-links">
+      <a href="#features">产品能力</a>
+      <a href="#how">工作原理</a>
+      <a href="#research">研究基础</a>
+    </nav>
+    <div class="landing-actions">
+      <button class="btn ghost" id="btnLandingLogin">登录</button>
+      <button class="btn primary" id="btnLandingStart">免费开始</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">自适应学习 · 知识追踪 · 动态规划</div>
+      <h1>别再按固定计划学习。<br><span>先搞清楚你真正缺什么。</span></h1>
+      <p class="hero-lead">给 SkillPath 一个目标，比如「两天内学会 Agent 开发」。它先诊断你的真实掌握度，再沿知识依赖图生成只属于你的路径——已会的不重复，薄弱的前置先补齐。</p>
+      <div class="hero-cta">
+        <button class="btn lg primary" id="btnLandingDemo">用演示账号体验 →</button>
+        <button class="btn lg" id="btnLandingStart2">创建我的账号</button>
+      </div>
+      <div class="hero-note"><span class="status-dot"></span> 无需信用卡 · 11 个知识点 · 5 分钟走完完整闭环</div>
+    </div>
+    <div class="hero-visual">
+      <div class="mock-window">
+        <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">今日学习路径</span></div>
+        <div class="mock-body">
+          <div class="mock-row"><span class="mock-tag green">跳过</span><span>Python 与 API 调用</span><span class="mock-p">0.92</span></div>
+          <div class="mock-row"><span class="mock-tag green">跳过</span><span>LLM 核心概念</span><span class="mock-p">0.90</span></div>
+          <div class="mock-row active"><span class="mock-tag red">待补</span><span>工具调用与 Function Calling</span><span class="mock-p">0.35</span></div>
+          <div class="mock-row"><span class="mock-tag amber">排队</span><span>Agent 循环：ReAct</span><span class="mock-p">0.18</span></div>
+          <div class="mock-divider"></div>
+          <div class="mock-foot"><div><small>预计时长</small><b>6.4h / 48h</b></div><div><small>知识断层</small><b class="mock-alert">1 处</b></div><div><small>重复学习</small><b>0 节点</b></div></div>
+        </div>
+      </div>
+      <div class="mock-float">路径已根据验证结果重算</div>
+    </div>
+  </div>
+
+  <section class="landing-section" id="features">
+    <div class="section-heading"><div class="eyebrow">WHY SKILLPATH</div><h2>不是更聪明的题库，是更诚实的学习系统</h2><p>每个决定都有依据，每次调整都可追溯。</p></div>
+    <div class="feat-grid">
+      <div class="feat"><div class="feat-icon">◎</div><h3>诊断先行</h3><p>不假设你从零开始。每题诊断更新贝叶斯掌握度，答错也不是简单记一笔。</p></div>
+      <div class="feat"><div class="feat-icon">⌘</div><h3>依赖图驱动</h3><p>知识是网不是线。前置薄弱的节点不会被解锁，避免靠猜测蒙混过关。</p></div>
+      <div class="feat"><div class="feat-icon">↻</div><h3>验证后重规划</h3><p>编程任务、解释题、实操清单三种验证。结果回灌知识状态，路径立刻重算。</p></div>
+      <div class="feat"><div class="feat-icon">◷</div><h3>长期记忆</h3><p>错题长期保留，间隔按掌握度调节。七天后再测，看知识是否真的留下。</p></div>
+      <div class="feat"><div class="feat-icon">❝</div><h3>可信引用</h3><p>学习材料附公开权威来源，答案中的每个关键事实都应能定位到原文。</p></div>
+      <div class="feat"><div class="feat-icon">▤</div><h3>五维评估</h3><p>预测准确率、通过率、学习时间、重复比例、保持率——拒绝单一指标自欺。</p></div>
+    </div>
+  </section>
+
+  <section class="landing-section alt" id="how">
+    <div class="section-heading"><div class="eyebrow">HOW IT WORKS</div><h2>四步，走完一次自适应学习</h2><p>路径是知识状态的函数，而不是一份打印出来的日程表。</p></div>
+    <div class="flow-grid">
+      <div class="flow-step"><span>01</span><h3>设定目标</h3><p>告诉系统你要在什么时间内掌握什么，例如两天内的 Agent 开发。</p></div>
+      <div class="flow-step"><span>02</span><h3>诊断测量</h3><p>每个知识点一道诊断题，估计初始掌握度，识别已会与薄弱区域。</p></div>
+      <div class="flow-step"><span>03</span><h3>按路径学习</h3><p>只学该学的：跳过已掌握，优先解锁高价值，前置薄弱先补齐。</p></div>
+      <div class="flow-step"><span>04</span><h3>验证与复习</h3><p>做任务、看反馈、更新状态、重算路径，再用间隔复习守住长期保持。</p></div>
+    </div>
+  </section>
+
+  <section class="landing-section" id="research">
+    <div class="research-grid">
+      <div>
+        <div class="eyebrow">RESEARCH QUESTION</div>
+        <h2>如何用知识追踪与 Agent 动态规划，减少固定路径造成的重复学习与知识断层？</h2>
+        <p>我们用贝叶斯知识追踪建模掌握度，用知识依赖图约束路径，用验证事件持续回灌状态，并在对照实验中检验它是否真的比固定计划更省时、更扎实。</p>
+        <a href="#how" class="text-link">查看工作原理 →</a>
+      </div>
+      <div class="research-metrics">
+        <div><b>5</b><span>评估指标</span></div><div><b>11</b><span>知识节点</span></div>
+        <div><b>3</b><span>验证类型</span></div><div><b>48h</b><span>默认目标周期</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-cta">
+    <h2>你的时间，不该花在已经会的东西上。</h2>
+    <p>登录后可保存进度、隔离个人数据，随时从上次的位置继续。</p>
+    <div class="hero-cta"><button class="btn lg primary" id="btnLandingDemo2">立即体验</button><button class="btn lg" id="btnLandingStart3">注册账号</button></div>
+  </section>
+
+  <footer class="landing-footer"><span>SkillPath · 自适应学习与知识掌握评估 Agent</span><span>原型演示 · 数据仅保存在本机浏览器</span></footer>
+</section>
+
+<!-- ============ 登录 / 注册 ============ -->
+<section id="authView" class="auth-view" hidden>
+  <div class="auth-top">
+    <button class="btn ghost" id="btnAuthBack">← 返回首页</button>
+    <div class="landing-brand"><div class="brand-mark">S</div><div class="brand-title">SkillPath</div></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-head"><h1 id="authTitle">欢迎回来</h1><p id="authSubtitle">登录后继续你的学习路径</p></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-mode="login">登录</button>
+      <button class="auth-tab" data-auth-mode="register">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="form-field" id="fieldName" hidden><label>昵称</label><input id="authName" type="text" placeholder="怎么称呼你" autocomplete="name"></div>
+      <div class="form-field"><label>邮箱</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="form-field"><label>密码</label><input id="authPassword" type="password" placeholder="至少 6 位" autocomplete="current-password"></div>
+      <div class="form-field" id="fieldPassword2" hidden><label>确认密码</label><input id="authPassword2" type="password" placeholder="再输一次" autocomplete="new-password"></div>
+      <div id="authError" class="auth-error" hidden></div>
+      <button class="btn primary lg block" type="submit" id="btnAuthSubmit">登录</button>
+    </form>
+    <div class="auth-divider"><span>或者</span></div>
+    <button class="btn block lg" id="btnAuthDemo">一键体验演示账号</button>
+    <p class="auth-note">原型说明：账户与学习数据仅保存在本机浏览器，密码使用非加密散列，请勿用于真实业务。</p>
+  </div>
+</section>
+
+<!-- ============ 应用主体 ============ -->
+<div id="appShell" hidden>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div><div class="brand-title">SkillPath</div><div class="brand-sub">自适应学习 · 知识追踪 · 动态规划</div></div>
+      </div>
+      <div class="topbar-right">
+        <label class="deadline-control"><span>目标周期</span><input id="deadlineHours" type="number" min="2" max="720" value="48"><span>小时</span></label>
+        <button class="btn ghost" id="btnReplan">重新规划</button>
+        <button class="btn ghost" id="btnExport">导出报告</button>
+        <div class="user-area">
+          <button class="user-chip" id="userChip"><span class="avatar" id="userAvatar">学</span><span id="userName">学习者</span><span class="chev">▾</span></button>
+          <div class="user-menu" id="userMenu" hidden>
+            <button data-action="goto" data-stage="home">学习总览</button>
+            <button data-action="goto" data-stage="settings">账号与设置</button>
+            <button class="danger" data-action="logout">退出登录</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar">
+        <div class="goal-card">
+          <div class="goal-label">当前目标</div>
+          <div class="goal-title" id="goalTitle">两天内掌握 Agent 开发</div>
+          <div class="goal-meta" id="goalMeta">—</div>
+        </div>
+        <div class="nav-list" id="navList">
+          <button class="nav-item" data-stage="home"><span class="nav-num">⌂</span><span>学习总览</span><span class="nav-dot" id="dotHome"></span></button>
+          <button class="nav-item" data-stage="diagnostic"><span class="nav-num">1</span><span>诊断测试</span><span class="nav-dot" id="dotDiagnostic"></span></button>
+          <button class="nav-item" data-stage="path"><span class="nav-num">2</span><span>知识图谱与路径</span><span class="nav-dot" id="dotPath"></span></button>
+          <button class="nav-item" data-stage="learn"><span class="nav-num">3</span><span>学习与验证</span><span class="nav-dot" id="dotLearn"></span></button>
+          <button class="nav-item" data-stage="review"><span class="nav-num">4</span><span>间隔复习</span><span class="nav-dot" id="dotReview"></span></button>
+          <button class="nav-item" data-stage="eval"><span class="nav-num">5</span><span>效果评估</span><span class="nav-dot" id="dotEval"></span></button>
+          <button class="nav-item" data-stage="settings"><span class="nav-num">⚙</span><span>账号与设置</span><span class="nav-dot" id="dotSettings"></span></button>
+        </div>
+        <div class="sidebar-section">
+          <div class="section-label">掌握度总览</div>
+          <div id="miniMastery" class="mini-mastery"></div>
+        </div>
+        <div class="sidebar-footer"><span class="status-dot"></span><span id="saveStatus">本地已保存</span></div>
+      </nav>
+
+      <main id="main" class="main"></main>
+
+      <aside class="aside" id="aside">
+        <div class="aside-block"><div class="section-label">动态提示</div><div id="insights" class="insights"></div></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<iframe id="sandbox" class="sandbox" sandbox="allow-scripts" title="code sandbox"></iframe>
+
+<script>
+/* src/data.js · inlined */
+/* SkillPath - Agent 开发领域知识模型
+ * 全局命名空间：window.SkillPathData
+ * 说明：所有引用链接为公开权威来源，学习材料中的 [n] 对应 citations 数组下标。
+ */
+(function (global) {
+  'use strict';
+
+  var citations = {
+    openaiApi: { label: 'OpenAI API Reference - Chat Completions', url: 'https://platform.openai.com/docs/api-reference/chat', note: 'messages / role / token 用量的权威定义' },
+    openaiTools: { label: 'OpenAI - Function Calling Guide', url: 'https://platform.openai.com/docs/guides/function-calling', note: '工具定义、返回结构与执行边界' },
+    anthropicTools: { label: 'Anthropic - Tool Use', url: 'https://docs.anthropic.com/en/docs/build-with-claude/tool-use', note: '工具调用生命周期与 tool_result' },
+    cot: { label: 'Wei et al., Chain-of-Thought Prompting (2022)', url: 'https://arxiv.org/abs/2201.11903', note: '少样本推理示例的经典依据' },
+    react: { label: 'Yao et al., ReAct (2022)', url: 'https://arxiv.org/abs/2210.03629', note: '推理与行动交替的 Agent 循环' },
+    memb: { label: 'Packer et al., MemGPT (2023)', url: 'https://arxiv.org/abs/2310.08560', note: '分层记忆与上下文管理' },
+    rag: { label: 'Lewis et al., RAG (2020)', url: 'https://arxiv.org/abs/2005.11401', note: '检索增强生成的原始论文' },
+    mcp: { label: 'Model Context Protocol - Introduction', url: 'https://modelcontextprotocol.io/docs/introduction', note: 'MCP 客户端/服务端/工具/资源规范' },
+    owasp: { label: 'OWASP Top 10 for LLM Applications', url: 'https://owasp.org/www-project-top-10-for-large-language-model-applications/', note: '工具权限、提示注入与输出治理' },
+    autogen: { label: 'Wu et al., AutoGen (2023)', url: 'https://arxiv.org/abs/2308.08155', note: '多 Agent 对话与交接机制' },
+    bkt: { label: 'Corbett & Anderson, Knowledge Tracing (1994)', url: 'https://link.springer.com/article/10.1007/BF00992696', note: 'BKT 四参数模型来源' },
+    dkt: { label: 'Piech et al., Deep Knowledge Tracing (2015)', url: 'https://arxiv.org/abs/1506.05908', note: '深度知识追踪对照方法' },
+    sm2: { label: 'SuperMemo - SM-2 Algorithm', url: 'https://www.supermemo.com/en/blog/implementation-of-sm-2', note: '间隔重复调度基础算法' }
+  };
+
+  var knowledgePoints = [
+    {
+      id: 'python-api',
+      name: 'Python 与 LLM API 调用',
+      short: 'API 调用',
+      desc: '掌握用 Python 发起一次带系统提示、对话历史与用户输入的模型请求，并理解 token 计量的含义。',
+      deps: [],
+      minutes: 60,
+      difficulty: 2,
+      objectives: ['构造 messages 数组', '区分 system / user / assistant 角色', '读取用量与返回内容'],
+      materials: [{
+        title: '对话消息结构与计量',
+        content: '一次请求的核心是 messages 数组。system 消息设定行为边界，user 是当下输入，assistant 是历史回复。模型按 token 计费，token 不等同于字符数，中文通常一个字接近一个 token 或多个 token。响应中的 usage 给出 prompt_tokens 与 completion_tokens，是后续成本控制与上下文预算的基础。[1]',
+        citations: [citations.openaiApi]
+      }],
+      diagnostic: [{
+        id: 'd-python-api',
+        prompt: '在 Chat Completions API 中，role="system" 的消息主要作用是什么？',
+        options: ['承载用户当前这一轮输入', '设定模型行为、角色与约束', '存放工具执行结果', '开启流式输出'],
+        answer: 1,
+        explain: 'system 消息定义行为边界；工具结果通常是独立的 tool 角色消息，流式输出由 stream 参数控制。'
+      }],
+      verify: [{
+        id: 'v-python-api-code',
+        type: 'code',
+        title: '构造 messages',
+        prompt: '实现 buildMessages(system, history, user)：返回 [{role,content}, ...]，依次为 system、历史消息（保持原对象）、user；任一参数为空时跳过该条。',
+        entry: 'buildMessages',
+        starter: 'function buildMessages(system, history, user) {\n  // TODO: 返回消息数组\n  return [];\n}',
+        solution: 'function buildMessages(system, history, user) {\n  var out = [];\n  if (system) out.push({role: "system", content: system});\n  if (Array.isArray(history)) out = out.concat(history);\n  if (user) out.push({role: "user", content: user});\n  return out;\n}',
+        tests: [
+          { name: '包含 system 与 user', input: ['你是助手', [], '你好'], expected: [{ role: 'system', content: '你是助手' }, { role: 'user', content: '你好' }] },
+          { name: '保留历史顺序', input: ['S', [{ role: 'user', content: '旧' }, { role: 'assistant', content: '答' }], '新'], expected: [{ role: 'system', content: 'S' }, { role: 'user', content: '旧' }, { role: 'assistant', content: '答' }, { role: 'user', content: '新' }] },
+          { name: '跳过空值', input: [null, [], ''], expected: [] }
+        ]
+      }]
+    },
+    {
+      id: 'llm-core',
+      name: 'LLM 核心概念',
+      short: 'LLM 基础',
+      desc: '理解 token、上下文窗口、采样参数与「概率生成」的本质，建立对模型能力边界的正确预期。',
+      deps: [],
+      minutes: 45,
+      difficulty: 2,
+      objectives: ['解释 token 与上下文窗口', '说明 temperature 的作用', '识别幻觉与截断风险'],
+      materials: [{
+        title: '概率生成与上下文预算',
+        content: '模型按 token 序列预测下一个 token，输出是从分布中采样得到的。temperature 越高分布越平，随机性越强；越低越确定。上下文窗口同时容纳输入与输出，超长会被截断，因此长文档场景需要检索或摘要。模型输出是统计上合理而非事实保证，这就是幻觉的根源。[1][2]',
+        citations: [citations.openaiApi, citations.cot]
+      }],
+      diagnostic: [{
+        id: 'd-llm-core',
+        prompt: '关于上下文窗口，以下哪项正确？',
+        options: ['只限制用户输入长度', '输入与输出 token 共享同一上限', '等于模型的参数量', '与 temperature 完全相同'],
+        answer: 1,
+        explain: '输入与输出共享窗口；这就是为什么 RAG 与记忆压缩有意义。'
+      }],
+      verify: [{
+        id: 'v-llm-core-explain',
+        type: 'explain',
+        title: '解释上下文与采样',
+        prompt: '用你自己的话说明：为什么长对话会出现"忘记开头"，以及 temperature 调高会发生什么。',
+        rubric: [
+          { keyword: 'token', weight: 1, hint: '提到 token 或上下文窗口' },
+          { keyword: '截断', weight: 1, hint: '提到截断或超出窗口' },
+          { keyword: '采样', weight: 1, hint: '提到采样或概率分布' },
+          { keyword: '随机', weight: 1, hint: '提到随机性或多样性' }
+        ],
+        sampleAnswer: '对话历史的 token 与输出共享上下文窗口，超出后被截断，所以早期信息丢失。temperature 提高使采样分布更平缓，输出更随机多样但事实稳定性下降。'
+      }]
+    },
+    {
+      id: 'prompting',
+      name: '提示词工程与结构化输出',
+      short: '提示词工程',
+      desc: '用角色、示例、分隔符和输出格式约束把不稳定的自然语言任务变成可验证的接口。',
+      deps: ['llm-core'],
+      minutes: 75,
+      difficulty: 3,
+      objectives: ['设计角色与任务边界', '使用 few-shot 约束格式', '输出可解析的 JSON'],
+      materials: [{
+        title: '从自然语言到可解析接口',
+        content: '好的提示包含：角色与边界、任务描述、输入标记、输出格式、少量示例、失败时的行为。少样本示例通过展示输入-输出对来隐式指定映射规则，对格式一致性尤其有效。[1] 结构化输出（JSON Schema）进一步把"格式正确"变成可自动校验的契约。',
+        citations: [citations.cot, citations.openaiTools]
+      }],
+      diagnostic: [{
+        id: 'd-prompting',
+        prompt: '少样本提示（few-shot）最核心的作用是什么？',
+        options: ['减少模型参数量', '通过示例约束任务模式与输出格式', '替代所有系统提示', '让模型自动调用工具'],
+        answer: 1,
+        explain: '示例描述的是"这类输入应产生这类输出"，比抽象规则更稳定。'
+      }],
+      verify: [{
+        id: 'v-prompting-practical',
+        type: 'practical',
+        title: '写一个可验证的提示词',
+        prompt: '为"从用户反馈中抽取情绪与问题类型"写一段提示词，并在下方清单逐项自检。',
+        checklist: [
+          { id: 'role', text: '写明角色与任务边界' },
+          { id: 'format', text: '明确输出 JSON 字段与类型' },
+          { id: 'example', text: '给出 1-3 个输入/输出示例' },
+          { id: 'delimiter', text: '用分隔符包裹用户输入，防止注入' },
+          { id: 'fallback', text: '说明信息不足时如何回答' }
+        ]
+      }]
+    },
+    {
+      id: 'tool-calling',
+      name: '工具调用与 Function Calling',
+      short: '工具调用',
+      desc: '让模型输出结构化的工具名与参数，由程序执行并把结果回灌，形成"模型决策、代码执行"的分工。',
+      deps: ['python-api', 'prompting'],
+      minutes: 90,
+      difficulty: 4,
+      objectives: ['定义工具 schema', '解析 tool_calls', '执行并回灌结果'],
+      materials: [{
+        title: '工具调用的边界',
+        content: '模型只负责选择工具并生成参数 JSON，不会真的执行函数。执行方是你的代码，必须做参数校验与权限判断，再把结果以 tool 消息回灌。[1][2] 这是 Agent 安全的第一道闸门。',
+        citations: [citations.openaiTools, citations.anthropicTools]
+      }],
+      diagnostic: [{
+        id: 'd-tool-calling',
+        prompt: 'Function Calling 中模型返回的是什么？',
+        options: ['函数执行后的真实结果', '工具名与参数的结构化 JSON 请求', '一段必须人工复制的 Markdown', '数据库的连接字符串'],
+        answer: 1,
+        explain: '模型产出"意图"，执行权在应用侧；因此权限与校验不可省略。'
+      }],
+      verify: [{
+        id: 'v-tool-calling-code',
+        type: 'code',
+        title: '实现工具路由',
+        prompt: '实现 routeTool(query, tools)：tools 形如 [{name:"get_weather",keywords:["天气","气温"]}]。返回首个有关键词出现在 query 中的工具 name，否则返回 "none"。',
+        entry: 'routeTool',
+        starter: 'function routeTool(query, tools) {\n  // TODO\n  return "none";\n}',
+        solution: 'function routeTool(query, tools) {\n  for (var i = 0; i < tools.length; i++) {\n    var ks = tools[i].keywords || [];\n    for (var j = 0; j < ks.length; j++) {\n      if (query.indexOf(ks[j]) !== -1) return tools[i].name;\n    }\n  }\n  return "none";\n}',
+        tests: [
+          { name: '命中天气', input: ['今天北京天气怎么样', [{ name: 'get_weather', keywords: ['天气', '气温'] }, { name: 'calc', keywords: ['计算', '乘以'] }]], expected: 'get_weather' },
+          { name: '命中计算', input: ['帮我算一下 12 乘以 8', [{ name: 'get_weather', keywords: ['天气'] }, { name: 'calc', keywords: ['计算', '乘以'] }]], expected: 'calc' },
+          { name: '无命中', input: ['你好呀', [{ name: 'calc', keywords: ['乘以'] }]], expected: 'none' }
+        ]
+      }]
+    },
+    {
+      id: 'memory',
+      name: '记忆系统与向量检索',
+      short: '记忆系统',
+      desc: '区分工作记忆与长期记忆，用嵌入向量与相似度检索实现"按需取回"而非全部塞进上下文。',
+      deps: ['llm-core', 'python-api'],
+      minutes: 90,
+      difficulty: 4,
+      objectives: ['设计短期/长期记忆分层', '计算余弦相似度', '按 top-k 取回片段'],
+      materials: [{
+        title: '分层记忆',
+        content: '工作记忆是当前上下文，容量有限；长期记忆存在外部存储，通过 key 或语义向量取回。MemGPT 把上下文视为"内存"，用分页与递归摘要管理。[1] 向量检索的关键是把内容切成语义完整的块并计算余弦相似度。',
+        citations: [citations.memb, citations.rag]
+      }],
+      diagnostic: [{
+        id: 'd-memory',
+        prompt: '向量数据库在 Agent 记忆中的作用是什么？',
+        options: ['永久保存模型权重', '存储嵌入并支持语义相似度检索', '替代提示词', '加速 token 生成'],
+        answer: 1,
+        explain: '向量库负责"找回来"，不负责生成。'
+      }],
+      verify: [{
+        id: 'v-memory-code',
+        type: 'code',
+        title: '余弦相似度 top-k',
+        prompt: '实现 topKByCosine(query, docs, k)：docs 为 [{id,vec}]，按余弦相似度降序返回前 k 个 id。零向量相似度记为 0。',
+        entry: 'topKByCosine',
+        starter: 'function topKByCosine(query, docs, k) {\n  // TODO\n  return [];\n}',
+        solution: 'function topKByCosine(query, docs, k) {\n  function cos(a, b) {\n    var dot = 0, na = 0, nb = 0;\n    for (var i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }\n    if (na === 0 || nb === 0) return 0;\n    return dot / (Math.sqrt(na) * Math.sqrt(nb));\n  }\n  return docs.map(function (d) { return { id: d.id, s: cos(query, d.vec) }; })\n    .sort(function (a, b) { return b.s - a.s; }).slice(0, k).map(function (x) { return x.id; });\n}',
+        tests: [
+          { name: '最相似在前', input: [[1, 0], [{ id: 'a', vec: [0, 1] }, { id: 'b', vec: [1, 0] }], 2], expected: ['b', 'a'] },
+          { name: '只取 top1', input: [[1, 1], [{ id: 'a', vec: [1, 0] }, { id: 'b', vec: [1, 1] }], 1], expected: ['b'] }
+        ]
+      }]
+    },
+    {
+      id: 'rag',
+      name: 'RAG 与可信引用',
+      short: 'RAG',
+      desc: '把外部知识切块检索、重排并注入上下文，同时保留可溯源引用，让答案可被核查。',
+      deps: ['memory', 'prompting'],
+      minutes: 90,
+      difficulty: 4,
+      objectives: ['分块与元数据', '检索与重排', '答案带引用、无据则拒答'],
+      materials: [{
+        title: '检索、重排与溯源',
+        content: 'RAG 原始工作把参数化记忆与非参数化检索结合。[1] 工程上分三步：切块并写入来源元数据；检索后重排去除噪声；生成时要求每个断言附块 ID，检索不到就明确拒答。可信引用的底线是"答案中的每个关键事实都能定位到原文片段"。',
+        citations: [citations.rag, citations.openaiApi]
+      }],
+      diagnostic: [{
+        id: 'd-rag',
+        prompt: 'RAG 中"可信引用"的核心要求是什么？',
+        options: ['引用越多越好', '关键断言可溯源到检索到的原文块', '只引用论文', '引用由模型自由编造'],
+        answer: 1,
+        explain: '引用必须指向真实存在的检索结果，否则会放大幻觉。'
+      }],
+      verify: [{
+        id: 'v-rag-practical',
+        type: 'practical',
+        title: '搭建最小 RAG 闭环',
+        prompt: '按清单完成一次可审计的检索增强问答设计，并逐项勾选。',
+        checklist: [
+          { id: 'chunk', text: '文档切块并保留 source/页码元数据' },
+          { id: 'retrieve', text: '检索 top-k 并记录块 ID' },
+          { id: 'rerank', text: '对结果做重排或阈值过滤' },
+          { id: 'cite', text: '答案中标注使用的块 ID' },
+          { id: 'abstain', text: '无相关块时明确说明不知道' }
+        ]
+      }]
+    },
+    {
+      id: 'agent-loop',
+      name: 'Agent 循环：ReAct 与规划执行',
+      short: 'Agent 循环',
+      desc: '把"思考-行动-观察"做成受控循环，理解终止条件、步数上限与失败恢复。',
+      deps: ['tool-calling'],
+      minutes: 105,
+      difficulty: 5,
+      objectives: ['解析 ReAct 步骤', '设计终止条件', '处理工具失败'],
+      materials: [{
+        title: '受控的推理-行动循环',
+        content: 'ReAct 让模型在推理与工具调用之间交替，每一步都能用真实观察纠偏。[1] 但循环必须有硬约束：最大步数、单步超时、重复动作检测、失败重试上限，否则会陷入死循环或成本失控。',
+        citations: [citations.react, citations.anthropicTools]
+      }],
+      diagnostic: [{
+        id: 'd-agent-loop',
+        prompt: 'ReAct 相比纯 Chain-of-Thought 的关键差异是什么？',
+        options: ['完全不需要提示词', '推理之间穿插工具调用并观察真实结果', '只能处理数学题', '自动生成多 Agent'],
+        answer: 1,
+        explain: '外部观察是 ReAct 纠偏的来源。'
+      }],
+      verify: [{
+        id: 'v-agent-loop-code',
+        type: 'code',
+        title: '解析 ReAct 步骤',
+        prompt: '实现 parseReActStep(text)：从形如 "Thought: 需要查天气\\nAction: get_weather\\nAction Input: 北京" 的文本中抽取 {thought, action, actionInput}，缺失字段为空字符串。',
+        entry: 'parseReActStep',
+        starter: 'function parseReActStep(text) {\n  // TODO\n  return { thought: "", action: "", actionInput: "" };\n}',
+        solution: 'function parseReActStep(text) {\n  var out = { thought: "", action: "", actionInput: "" };\n  var re = /(Thought|Action|Action Input):\\s*([^\\n]*)/g, m;\n  while ((m = re.exec(text)) !== null) {\n    if (m[1] === "Thought") out.thought = m[2].trim();\n    if (m[1] === "Action") out.action = m[2].trim();\n    if (m[1] === "Action Input") out.actionInput = m[2].trim();\n  }\n  return out;\n}',
+        tests: [
+          { name: '完整三段', input: ['Thought: 需要查天气\nAction: get_weather\nAction Input: 北京'], expected: { thought: '需要查天气', action: 'get_weather', actionInput: '北京' } },
+          { name: '缺少输入', input: ['Thought: 再想想\nAction: search'], expected: { thought: '再想想', action: 'search', actionInput: '' } }
+        ]
+      }]
+    },
+    {
+      id: 'mcp',
+      name: 'MCP 协议与工具生态',
+      short: 'MCP',
+      desc: '理解模型应用与外部工具/数据源之间的标准化连接方式，以及工具、资源、提示三类能力。',
+      deps: ['tool-calling'],
+      minutes: 60,
+      difficulty: 3,
+      objectives: ['说明客户端/服务端角色', '区分工具与资源', '理解标准化带来的复用'],
+      materials: [{
+        title: '标准化连接层',
+        content: 'MCP 定义了 host、client 与 server 之间的关系：server 暴露 tools（可执行）、resources（可读数据）与 prompts（可复用模板）。[1] 标准化让同一个工具服务被不同客户端复用，减少每个应用重复写适配器。',
+        citations: [citations.mcp]
+      }],
+      diagnostic: [{
+        id: 'd-mcp',
+        prompt: 'MCP 主要解决什么问题？',
+        options: ['提高模型推理速度', '标准化模型与外部工具/数据源的连接', '替代向量数据库', '压缩上下文窗口'],
+        answer: 1,
+        explain: '它是接口协议，不是模型或存储。'
+      }],
+      verify: [{
+        id: 'v-mcp-explain',
+        type: 'explain',
+        title: '解释 MCP 的分层',
+        prompt: '说明 host / client / server 的关系，以及 tools 与 resources 的区别。',
+        rubric: [
+          { keyword: 'client', weight: 1, hint: '提到客户端' },
+          { keyword: 'server', weight: 1, hint: '提到服务端' },
+          { keyword: '工具', weight: 1, hint: '提到 tools 可执行' },
+          { keyword: '资源', weight: 1, hint: '提到 resources 可读数据' }
+        ],
+        sampleAnswer: 'Host 承载模型应用，通过 client（客户端）与 server（服务端）通信；server 暴露可执行的 tools（工具）与可读的 resources（资源）。工具会改变外部状态，资源只是提供上下文数据。'
+      }]
+    },
+    {
+      id: 'eval-observability',
+      name: 'Agent 评测与可观测性',
+      short: '评测与观测',
+      desc: '用任务集、轨迹记录与多维指标评估 Agent，而不是只看最终答案是否"看起来对"。',
+      deps: ['agent-loop'],
+      minutes: 75,
+      difficulty: 4,
+      objectives: ['构建评测任务集', '记录工具轨迹', '统计通过率/延迟/成本'],
+      materials: [{
+        title: '轨迹级评测',
+        content: 'Agent 的失败常发生在路径而非答案：错误工具、无效参数、死循环。因此要记录每一步的输入输出、token 与耗时，定义可自动判定的通过条件，并同时看通过率、平均步数、延迟与成本。[1]',
+        citations: [citations.react, citations.mcp]
+      }],
+      diagnostic: [{
+        id: 'd-eval',
+        prompt: '为什么 Agent 评测不能只看最终答案正确率？',
+        options: ['因为答案永远正确', '还要看工具轨迹、步数、延迟、成本与失败恢复', '因为模型无法生成答案', '因为正确率无法计算'],
+        answer: 1,
+        explain: '路径错误可能靠运气得到正确答案，但不可复现。'
+      }],
+      verify: [{
+        id: 'v-eval-practical',
+        type: 'practical',
+        title: '设计一次评测',
+        prompt: '为一个"查天气并给出穿衣建议"的 Agent 设计最小评测方案，并逐项勾选。',
+        checklist: [
+          { id: 'set', text: '准备至少 5 个覆盖正常与边界的任务' },
+          { id: 'trace', text: '记录每步工具名、参数、结果与耗时' },
+          { id: 'criteria', text: '定义可自动判定的通过条件' },
+          { id: 'metrics', text: '统计通过率、平均步数与成本' },
+          { id: 'failure', text: '归类失败原因（工具/规划/格式）' }
+        ]
+      }]
+    },
+    {
+      id: 'safety-guardrails',
+      name: '权限、安全与护栏',
+      short: '安全护栏',
+      desc: '对工具调用做最小权限、敏感操作确认与审计，防止提示注入变成真实破坏。',
+      deps: ['tool-calling', 'eval-observability'],
+      minutes: 60,
+      difficulty: 4,
+      objectives: ['最小权限', '敏感操作人工确认', '输入校验与审计日志'],
+      materials: [{
+        title: '把模型当不可信输入源',
+        content: '模型输出可能被提示注入操纵，因此所有工具参数都要按不可信输入处理：白名单校验、路径与命令限制、金额与删除类操作人工确认、全量审计日志。OWASP LLM Top 10 系统整理了这些风险。[1]',
+        citations: [citations.owasp]
+      }],
+      diagnostic: [{
+        id: 'd-safety',
+        prompt: '工具调用前最必要的权限控制是什么？',
+        options: ['相信模型生成的参数', '最小权限 + 敏感操作人工确认', '只在提示词里写"不要犯错"', '关闭日志'],
+        answer: 1,
+        explain: '提示词是建议，代码里的权限检查才是约束。'
+      }],
+      verify: [{
+        id: 'v-safety-explain',
+        type: 'explain',
+        title: '解释纵深防御',
+        prompt: '为什么说"只靠系统提示要求模型别删库"是不够的？写出至少三层防御。',
+        rubric: [
+          { keyword: '最小权限', weight: 2, hint: '最小权限' },
+          { keyword: '校验', weight: 1, hint: '参数校验/白名单' },
+          { keyword: '确认', weight: 1, hint: '人工确认' },
+          { keyword: '日志', weight: 1, hint: '审计日志' }
+        ],
+        sampleAnswer: '提示词只是软约束。还需要：工具最小权限、参数白名单校验、敏感操作人工确认、完整审计日志与可回滚机制。'
+      }]
+    },
+    {
+      id: 'multi-agent',
+      name: '多 Agent 编排与交接',
+      short: '多 Agent',
+      desc: '在单 Agent 循环可靠之后，再引入角色分工、共享状态与交接协议，避免过度设计。',
+      deps: ['agent-loop', 'memory'],
+      minutes: 90,
+      difficulty: 5,
+      objectives: ['角色分工', '共享状态与交接', '冲突与终止条件'],
+      materials: [{
+        title: '什么时候才需要多个 Agent',
+        content: '多 Agent 适合任务可清晰拆分且需要不同工具/权限的场景。AutoGen 用对话驱动 Agent 间协作与交接。[1] 代价是上下文重复、协调开销与失败归因困难，因此先验证单 Agent 上限再拆分。',
+        citations: [citations.autogen, citations.react]
+      }],
+      diagnostic: [{
+        id: 'd-multi-agent',
+        prompt: '多 Agent 系统中的「交接(handoff)」指什么？',
+        options: ['把模型换成另一个厂商', '把任务与控制权转给另一个 Agent', '重启服务', '删除历史对话'],
+        answer: 1,
+        explain: '交接需要携带上下文摘要与任务状态，否则信息断层。'
+      }],
+      verify: [{
+        id: 'v-multi-agent-practical',
+        type: 'practical',
+        title: '设计一个交接协议',
+        prompt: '为"调研 Agent → 写作 Agent"设计交接内容，并逐项勾选。',
+        checklist: [
+          { id: 'role', text: '两个 Agent 的职责边界清晰' },
+          { id: 'state', text: '交接包含任务目标与已完成的子任务' },
+          { id: 'evidence', text: '交接附带证据/来源而非只有结论' },
+          { id: 'format', text: '定义固定的交接字段格式' },
+          { id: 'stop', text: '定义冲突处理与整体终止条件' }
+        ]
+      }]
+    }
+  ];
+
+  var defaults = {
+    deadlineHours: 48,
+    masteryThreshold: 0.75,
+    masteredThreshold: 0.85,
+    bkt: { pInit: 0.25, pTrans: 0.25, pSlip: 0.10, pGuess: 0.20, pForget: 0.04 },
+    scheduler: { baseIntervalDays: 1, ease: 2.5, minEase: 1.3, maxIntervalDays: 60 }
+  };
+
+  global.SkillPathData = {
+    citations: citations,
+    knowledgePoints: knowledgePoints,
+    defaults: defaults,
+    getNode: function (id) {
+      for (var i = 0; i < knowledgePoints.length; i++) {
+        if (knowledgePoints[i].id === id) return knowledgePoints[i];
+      }
+      return null;
+    },
+    dependenciesOf: function (id) {
+      var n = this.getNode(id);
+      return n ? n.deps.slice() : [];
+    },
+    dependentsOf: function (id) {
+      return knowledgePoints.filter(function (n) { return n.deps.indexOf(id) !== -1; }).map(function (n) { return n.id; });
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* src/bkt.js · inlined */
+/* SkillPath - 贝叶斯知识追踪（BKT）
+ * 标准四参数模型 + 遗忘扩展 + 参数拟合。
+ * 全局命名空间：window.SkillPathBKT
+ */
+(function (global) {
+  'use strict';
+
+  var EPS = 1e-9;
+
+  function clamp(p, lo, hi) {
+    return Math.max(lo, Math.min(hi, p));
+  }
+
+  function safeLog(p) {
+    return Math.log(clamp(p, EPS, 1 - EPS));
+  }
+
+  /** 单次观测后的掌握后验（不含学习转移） */
+  function posterior(pL, correct, params) {
+    var slip = params.pSlip;
+    var guess = params.pGuess;
+    if (correct) {
+      var num = pL * (1 - slip);
+      var den = num + (1 - pL) * guess;
+      return den < EPS ? pL : clamp(num / den, 0, 1);
+    }
+    var num0 = pL * slip;
+    var den0 = num0 + (1 - pL) * (1 - guess);
+    return den0 < EPS ? pL : clamp(num0 / den0, 0, 1);
+  }
+
+  /** 学习转移：完成一次练习机会后，未掌握者有一定概率转为掌握 */
+  function transit(pL, params) {
+    return clamp(pL + (1 - pL) * params.pTrans, 0, 1);
+  }
+
+  /** 遗忘衰减：距上次练习越久，掌握度向基线回落 */
+  function forget(pL, days, params) {
+    var rate = params.pForget || 0;
+    if (!days || days <= 0 || rate <= 0) return pL;
+    var floor = params.pFloor == null ? 0.05 : params.pFloor;
+    return clamp(floor + (pL - floor) * Math.exp(-rate * days), 0, 1);
+  }
+
+  /**
+   * 完整更新：先按时间间隔衰减 → 观测更新 → 学习转移
+   * @returns {{pL:number, predicted:number, posterior:number}}
+   */
+  function update(pL, correct, params, elapsedDays, options) {
+    var decayed = forget(pL, elapsedDays || 0, params);
+    var predicted = decayed * (1 - params.pSlip) + (1 - decayed) * params.pGuess;
+    var post = posterior(decayed, !!correct, params);
+    // 诊断只是测量，不产生学习转移；学习/复习才计入 pTrans
+    var learn = !options || options.learn !== false;
+    return { pL: learn ? transit(post, params) : post, predicted: clamp(predicted, 0, 1), posterior: post };
+  }
+
+  /** 将概率映射为掌握等级，供 UI 与路径规划使用 */
+  function masteryLabel(pL, threshold) {
+    var t = threshold == null ? 0.75 : threshold;
+    if (pL >= 0.85) return { key: 'mastered', label: '已掌握', color: 'green' };
+    if (pL >= t) return { key: 'likely', label: '基本掌握', color: 'blue' };
+    if (pL >= 0.4) return { key: 'partial', label: '部分掌握', color: 'amber' };
+    return { key: 'weak', label: '薄弱', color: 'red' };
+  }
+
+  /** 一条观测序列的对数损失 */
+  function sequenceLogLoss(seq, params) {
+    var pL = params.pInit;
+    var loss = 0;
+    var lastT = seq.startTime || 0;
+    for (var i = 0; i < seq.observations.length; i++) {
+      var o = seq.observations[i];
+      var y = typeof o === 'number' ? o : (o.correct ? 1 : 0);
+      var nowT = typeof o === 'number' ? 0 : (o.time || 0);
+      var days = nowT && lastT ? (nowT - lastT) / 86400000 : 0;
+      if (days > 0) lastT = nowT;
+      var decayed = forget(pL, days, params);
+      var pred = clamp(decayed * (1 - params.pSlip) + (1 - decayed) * params.pGuess, EPS, 1 - EPS);
+      loss -= y * safeLog(pred) + (1 - y) * safeLog(1 - pred);
+      pL = transit(posterior(decayed, y === 1, params), params);
+    }
+    return loss;
+  }
+
+  function totalLogLoss(sequences, params) {
+    var loss = 0;
+    for (var i = 0; i < sequences.length; i++) loss += sequenceLogLoss(sequences[i], params);
+    return loss;
+  }
+
+  /**
+   * 坐标上升拟合 BKT 参数（无需深度学习框架，可在浏览器端运行）。
+   * sequences: [{ observations: [0|1 | {correct,time}], startTime? }]
+   */
+  function fit(sequences, base, options) {
+    var opts = options || {};
+    var rounds = opts.rounds || 4;
+    var grid = opts.grid || {
+      pInit: [0.05, 0.15, 0.3, 0.5],
+      pTrans: [0.05, 0.15, 0.3, 0.5],
+      pSlip: [0.02, 0.08, 0.15, 0.25],
+      pGuess: [0.05, 0.15, 0.25, 0.4],
+      pForget: [0, 0.02, 0.06, 0.12]
+    };
+    var params = Object.assign({}, base, { pFloor: base.pFloor == null ? 0.05 : base.pFloor });
+    var best = totalLogLoss(sequences, params);
+    var keys = ['pInit', 'pTrans', 'pSlip', 'pGuess', 'pForget'];
+    for (var r = 0; r < rounds; r++) {
+      var improved = false;
+      for (var k = 0; k < keys.length; k++) {
+        var key = keys[k];
+        var current = params[key];
+        for (var g = 0; g < grid[key].length; g++) {
+          var cand = grid[key][g];
+          if (cand === current) continue;
+          params[key] = cand;
+          var loss = totalLogLoss(sequences, params);
+          if (loss < best - 1e-9) { best = loss; current = cand; improved = true; }
+          else params[key] = current;
+        }
+      }
+      if (!improved) break;
+    }
+    return { params: params, logLoss: best, observations: sequences.reduce(function (a, s) { return a + s.observations.length; }, 0) };
+  }
+
+  global.SkillPathBKT = {
+    clamp: clamp,
+    posterior: posterior,
+    transit: transit,
+    forget: forget,
+    update: update,
+    masteryLabel: masteryLabel,
+    sequenceLogLoss: sequenceLogLoss,
+    totalLogLoss: totalLogLoss,
+    fit: fit
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* src/planner.js · inlined */
+/* SkillPath - 基于知识依赖图谱的动态路径规划
+ * 目标：跳过已掌握内容、优先解锁高价值节点、显式暴露知识断层。
+ * 全局命名空间：window.SkillPathPlanner
+ */
+(function (global) {
+  'use strict';
+
+  function index(nodes) {
+    var m = {};
+    nodes.forEach(function (n) { m[n.id] = n; });
+    return m;
+  }
+
+  /** Kahn 拓扑排序，返回顺序与环检测 */
+  function topologicalSort(nodes) {
+    var byId = index(nodes);
+    var indeg = {}, queue = [], order = [];
+    nodes.forEach(function (n) {
+      indeg[n.id] = (n.deps || []).filter(function (d) { return byId[d]; }).length;
+      if (indeg[n.id] === 0) queue.push(n.id);
+    });
+    queue.sort(function (a, b) { return (byId[a].difficulty || 3) - (byId[b].difficulty || 3); });
+    while (queue.length) {
+      var id = queue.shift();
+      order.push(id);
+      nodes.forEach(function (n) {
+        if ((n.deps || []).indexOf(id) !== -1) {
+          indeg[n.id]--;
+          if (indeg[n.id] === 0) queue.push(n.id);
+        }
+      });
+    }
+    return { order: order, hasCycle: order.length !== nodes.length, missing: order.length !== nodes.length };
+  }
+
+  /** 每个节点的先决条件是否满足 */
+  function computeReadiness(nodes, mastery, threshold) {
+    var t = threshold == null ? 0.75 : threshold;
+    var byId = index(nodes);
+    var result = {};
+    nodes.forEach(function (n) {
+      var missing = (n.deps || []).filter(function (d) { return byId[d] && (mastery[d] || 0) < t; });
+      result[n.id] = { ready: missing.length === 0, missing: missing };
+    });
+    return result;
+  }
+
+  /**
+   * 知识断层检测：
+   * pseudo-mastery = 节点已判定掌握但前置薄弱（伪掌握，最危险）
+   * blocked        = 节点薄弱且前置也薄弱（连锁断层）
+   */
+  function detectGaps(nodes, mastery, threshold, masteredThreshold) {
+    var t = threshold == null ? 0.75 : threshold;
+    var mt = masteredThreshold == null ? 0.85 : masteredThreshold;
+    var byId = index(nodes);
+    var gaps = [];
+    nodes.forEach(function (n) {
+      var own = mastery[n.id] || 0;
+      (n.deps || []).forEach(function (d) {
+        if (!byId[d]) return;
+        var dep = mastery[d] || 0;
+        if (own >= mt && dep < t) {
+          gaps.push({ type: 'pseudo-mastery', nodeId: n.id, depId: d, severity: 'high',
+            message: '「' + n.name + '」显示已掌握，但前置「' + byId[d].name + '」仍薄弱——可能是猜测通过，建议回验。' });
+        } else if (own < t && dep < t) {
+          gaps.push({ type: 'blocked', nodeId: n.id, depId: d, severity: 'medium',
+            message: '「' + n.name + '」被薄弱前置「' + byId[d].name + '」阻塞，应先补前置。' });
+        }
+      });
+    });
+    return gaps;
+  }
+
+  /** 从某节点到终止节点的最长依赖链长度（用于关键路径优先级） */
+  function criticalLength(id, byId, memo, visiting) {
+    if (memo[id] != null) return memo[id];
+    if (visiting[id]) return 0;
+    visiting[id] = true;
+    var children = Object.keys(byId).filter(function (k) { return (byId[k].deps || []).indexOf(id) !== -1; });
+    var best = 0;
+    children.forEach(function (c) { best = Math.max(best, 1 + criticalLength(c, byId, memo, visiting)); });
+    visiting[id] = false;
+    memo[id] = best;
+    return best;
+  }
+
+  /**
+   * 动态学习路径规划
+   * @param {object} opts {nodes, mastery, deadlineHours, threshold, masteredThreshold}
+   */
+  function planPath(opts) {
+    var nodes = opts.nodes || [];
+    var mastery = opts.mastery || {};
+    var threshold = opts.threshold == null ? 0.75 : opts.threshold;
+    var masteredThreshold = opts.masteredThreshold == null ? 0.85 : opts.masteredThreshold;
+    var budgetMinutes = (opts.deadlineHours == null ? 48 : opts.deadlineHours) * 60;
+    var byId = index(nodes);
+    var projected = {};
+    nodes.forEach(function (n) { projected[n.id] = mastery[n.id] || 0; });
+
+    var skipped = nodes.filter(function (n) { return projected[n.id] >= masteredThreshold; })
+      .map(function (n) { return { id: n.id, name: n.name, pL: projected[n.id], reason: '已掌握，跳过以避免重复学习' }; });
+
+    var gaps = detectGaps(nodes, mastery, threshold, masteredThreshold);
+    var memo = {}, visiting = {};
+    var maxCritical = 1;
+    nodes.forEach(function (n) { maxCritical = Math.max(maxCritical, criticalLength(n.id, byId, memo, visiting)); });
+    var totalDependents = {};
+    nodes.forEach(function (n) {
+      (n.deps || []).forEach(function (d) { totalDependents[d] = (totalDependents[d] || 0) + 1; });
+    });
+
+    var steps = [];
+    var remaining = nodes.filter(function (n) { return projected[n.id] < masteredThreshold; });
+    var elapsedMinutes = 0;
+
+    while (remaining.length) {
+      var readiness = computeReadiness(remaining, projected, threshold);
+      var ready = remaining.filter(function (n) { return readiness[n.id].ready; });
+      var forced = false;
+      if (!ready.length) {
+        // 无节点满足前置：选择"缺口最小"的节点强制插入，避免完全停滞，并标注原因
+        ready = remaining.slice().sort(function (a, b) {
+          return readiness[a.id].missing.length - readiness[b.id].missing.length;
+        }).slice(0, 1);
+        forced = true;
+      }
+      var urgentFactor = Math.min(1.5, remaining.reduce(function (s, n) { return s + (n.minutes || 60); }, 0) / Math.max(60, budgetMinutes - elapsedMinutes));
+      var scored = ready.map(function (n) {
+        var weakness = 1 - projected[n.id];
+        var unlock = (totalDependents[n.id] || 0) / Math.max(1, Object.keys(totalDependents).length);
+        var critical = criticalLength(n.id, byId, memo, visiting) / maxCritical;
+        var diffPenalty = ((n.difficulty || 3) - 3) / 6;
+        var score = 3 * weakness + 1.6 * unlock + 1.2 * urgentFactor + 0.8 * critical - 0.4 * diffPenalty;
+        return { node: n, score: score, missing: readiness[n.id].missing, forced: forced };
+      }).sort(function (a, b) { return b.score - a.score; });
+
+      var pick = scored[0];
+      var reason;
+      if (pick.forced) {
+        reason = '前置条件未满足，但为打破停滞优先处理缺口最少的节点';
+      } else if (projected[pick.node.id] < threshold) {
+        reason = '掌握度偏低（' + projected[pick.node.id].toFixed(2) + '）且前置已就绪，优先补齐';
+      } else {
+        reason = '前置就绪，可解锁 ' + (totalDependents[pick.node.id] || 0) + ' 个后续知识点';
+      }
+      elapsedMinutes += pick.node.minutes || 60;
+      steps.push({
+        id: pick.node.id,
+        name: pick.node.name,
+        minutes: pick.node.minutes || 60,
+        pL: projected[pick.node.id],
+        score: Number(pick.score.toFixed(3)),
+        reason: reason,
+        overBudget: elapsedMinutes > budgetMinutes,
+        cumMinutes: elapsedMinutes
+      });
+      // 规划时假定学习成功，使后继节点可被解锁；真实掌握度由验证结果更新
+      projected[pick.node.id] = Math.max(projected[pick.node.id], threshold + 0.1);
+      remaining = remaining.filter(function (n) { return n.id !== pick.node.id; });
+    }
+
+    var totalMinutes = steps.reduce(function (s, x) { return s + x.minutes; }, 0);
+    return {
+      steps: steps,
+      skipped: skipped,
+      gaps: gaps,
+      totalMinutes: totalMinutes,
+      budgetMinutes: budgetMinutes,
+      feasible: totalMinutes <= budgetMinutes,
+      context: {
+        deadlineHours: opts.deadlineHours == null ? 48 : opts.deadlineHours,
+        threshold: threshold,
+        masteredThreshold: masteredThreshold,
+        skippedMinutes: skipped.reduce(function (s, x) { var n = byId[x.id]; return s + (n ? n.minutes || 0 : 0); }, 0)
+      }
+    };
+  }
+
+  global.SkillPathPlanner = {
+    topologicalSort: topologicalSort,
+    computeReadiness: computeReadiness,
+    detectGaps: detectGaps,
+    criticalLength: criticalLength,
+    planPath: planPath
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* src/scheduler.js · inlined */
+/* SkillPath - 间隔复习调度（SM-2 变体 + 掌握度调节）
+ * 全局命名空间：window.SkillPathScheduler
+ */
+(function (global) {
+  'use strict';
+
+  var DAY = 86400000;
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function newRecord(nodeId, cfg) {
+    var c = cfg || {};
+    return {
+      nodeId: nodeId,
+      easeFactor: c.ease || 2.5,
+      intervalDays: 0,
+      repetitions: 0,
+      lapses: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      lastReviewedAt: null,
+      dueAt: Date.now()
+    };
+  }
+
+  /**
+   * 一次复习后的调度更新
+   * @returns {object} 新的复习记录（不修改入参）
+   */
+  function review(record, correct, mastery, now, cfg) {
+    var c = cfg || {};
+    var base = c.baseIntervalDays || 1;
+    var minEase = c.minEase || 1.3;
+    var maxInterval = c.maxIntervalDays || 60;
+    var r = Object.assign({}, record);
+    var t = now || Date.now();
+    r.lastReviewedAt = t;
+    r.dueAt = t;
+
+    if (correct) {
+      var q = mastery >= 0.85 ? 5 : 4;
+      r.easeFactor = clamp(r.easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)), minEase, 3.2);
+      r.correctCount = (r.correctCount || 0) + 1;
+      r.repetitions = (r.repetitions || 0) + 1;
+      var next;
+      if (r.repetitions <= 1) next = base;
+      else if (r.repetitions === 2) next = base * 3;
+      else next = (r.intervalDays || base) * r.easeFactor * (0.6 + 0.8 * clamp(mastery, 0, 1));
+      r.intervalDays = clamp(Math.round(next), 1, maxInterval);
+    } else {
+      r.wrongCount = (r.wrongCount || 0) + 1;
+      r.lapses = (r.lapses || 0) + 1;
+      r.repetitions = 0;
+      r.easeFactor = clamp(r.easeFactor - 0.2, minEase, 3.2);
+      r.intervalDays = 1;
+    }
+    r.dueAt = t + r.intervalDays * DAY;
+    return r;
+  }
+
+  /** 半衰期模型估计当前保持概率 */
+  function retentionProbability(record, now) {
+    if (!record || !record.lastReviewedAt || !record.intervalDays) return 0;
+    var elapsed = Math.max(0, ((now || Date.now()) - record.lastReviewedAt) / DAY);
+    var halfLife = Math.max(0.5, record.intervalDays);
+    return clamp(Math.pow(0.5, elapsed / halfLife), 0, 1);
+  }
+
+  /**
+   * 构造复习队列：到期优先，风险 = 遗忘风险 × 掌握薄弱度 × 错题加权
+   */
+  function buildReviewQueue(records, mastery, now, limit) {
+    var t = now || Date.now();
+    var items = Object.keys(records).map(function (id) {
+      var r = records[id];
+      var retention = retentionProbability(r, t);
+      var m = mastery[id] || 0;
+      var lapseBonus = Math.min(0.25, (r.lapses || 0) * 0.08);
+      var overdue = Math.max(0, (t - (r.dueAt || t)) / DAY);
+      var risk = clamp((1 - retention) * (1 - m) + lapseBonus + Math.min(0.2, overdue * 0.03), 0, 1);
+      return { id: id, record: r, mastery: m, retention: retention, overdueDays: overdue, risk: risk, due: r.dueAt <= t };
+    });
+    items.sort(function (a, b) {
+      if (a.due !== b.due) return a.due ? -1 : 1;
+      return b.risk - a.risk;
+    });
+    return limit ? items.slice(0, limit) : items;
+  }
+
+  function wrongBook(records, nodes) {
+    var byId = {};
+    (nodes || []).forEach(function (n) { byId[n.id] = n; });
+    return Object.keys(records)
+      .filter(function (id) { return (records[id].lapses || 0) > 0 || (records[id].wrongCount || 0) > 0; })
+      .map(function (id) {
+        var r = records[id];
+        return { id: id, name: byId[id] ? byId[id].name : id, lapses: r.lapses || 0, wrongCount: r.wrongCount || 0, dueAt: r.dueAt };
+      })
+      .sort(function (a, b) { return b.lapses - a.lapses || b.wrongCount - a.wrongCount; });
+  }
+
+  global.SkillPathScheduler = {
+    DAY: DAY,
+    newRecord: newRecord,
+    review: review,
+    retentionProbability: retentionProbability,
+    buildReviewQueue: buildReviewQueue,
+    wrongBook: wrongBook
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* src/metrics.js · inlined */
+/* SkillPath - 学习效果评价指标
+ * 全局命名空间：window.SkillPathMetrics
+ */
+(function (global) {
+  'use strict';
+
+  function clamp(p) { return Math.max(0, Math.min(1, p)); }
+  function mean(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : 0; }
+
+  function logLoss(pairs) {
+    if (!pairs.length) return null;
+    var eps = 1e-9, loss = 0;
+    pairs.forEach(function (x) {
+      var p = Math.max(eps, Math.min(1 - eps, x.p));
+      loss -= x.y * Math.log(p) + (1 - x.y) * Math.log(1 - p);
+    });
+    return loss / pairs.length;
+  }
+
+  function brierScore(pairs) {
+    if (!pairs.length) return null;
+    return mean(pairs.map(function (x) { return Math.pow(clamp(x.p) - x.y, 2); }));
+  }
+
+  function accuracy(pairs, threshold) {
+    if (!pairs.length) return null;
+    var t = threshold == null ? 0.5 : threshold;
+    return mean(pairs.map(function (x) { return (clamp(x.p) >= t ? 1 : 0) === x.y ? 1 : 0; }));
+  }
+
+  /** Mann-Whitney 形式 AUC */
+  function auc(pairs) {
+    var pos = pairs.filter(function (x) { return x.y === 1; }).map(function (x) { return x.p; });
+    var neg = pairs.filter(function (x) { return x.y === 0; }).map(function (x) { return x.p; });
+    if (!pos.length || !neg.length) return null;
+    var wins = 0, ties = 0;
+    pos.forEach(function (a) {
+      neg.forEach(function (b) {
+        if (a > b) wins++;
+        else if (a === b) ties++;
+      });
+    });
+    return (wins + 0.5 * ties) / (pos.length * neg.length);
+  }
+
+  function taskPassRate(attempts) {
+    if (!attempts || !attempts.length) return null;
+    return attempts.filter(function (a) { return a.passed; }).length / attempts.length;
+  }
+
+  function learningTime(sessions) {
+    var actual = (sessions || []).reduce(function (s, x) {
+      return s + (x.end != null && x.start != null ? (x.end - x.start) / 60000 : (x.minutes || 0));
+    }, 0);
+    var planned = (sessions || []).reduce(function (s, x) { return s + (x.plannedMinutes || 0); }, 0);
+    return { actualMinutes: Math.round(actual), plannedMinutes: Math.round(planned),
+      deviation: planned ? (actual - planned) / planned : null };
+  }
+
+  /** 重复学习比例：重复出现的知识点数 / 总知识点数 */
+  function repetitionRatio(path, completed) {
+    var ids = (path || []).map(function (x) { return typeof x === 'string' ? x : x.id; });
+    var done = (completed || []).map(function (x) { return typeof x === 'string' ? x : x.id; });
+    var uniq = {};
+    var repeats = 0;
+    done.forEach(function (id) { if (uniq[id]) repeats++; else uniq[id] = true; });
+    var total = Object.keys(uniq).length;
+    return { ratio: total ? repeats / total : 0, repeatedNodes: repeats, uniqueNodes: total };
+  }
+
+  function retentionRate(results) {
+    if (!results || !results.length) return null;
+    return results.filter(function (r) { return r.correct; }).length / results.length;
+  }
+
+  /**
+   * 汇总评估报告
+   * data: {predictions, attempts, sessions, path, completed, reviewResults}
+   */
+  function evaluate(data) {
+    var d = data || {};
+    var pairs = d.predictions || [];
+    var rep = repetitionRatio(d.path, d.completed);
+    var time = learningTime(d.sessions);
+    return {
+      masteryPrediction: {
+        accuracy: accuracy(pairs), logLoss: logLoss(pairs), brierScore: brierScore(pairs), auc: auc(pairs), samples: pairs.length
+      },
+      taskPassRate: taskPassRate(d.attempts),
+      learningTime: time,
+      repetition: rep,
+      retention: retentionRate(d.reviewResults),
+      sampleSize: { attempts: (d.attempts || []).length, reviews: (d.reviewResults || []).length }
+    };
+  }
+
+  function formatPercent(v) { return v == null ? '—' : (v * 100).toFixed(1) + '%'; }
+  function formatNumber(v, digits) { return v == null ? '—' : Number(v).toFixed(digits == null ? 3 : digits); }
+
+  global.SkillPathMetrics = {
+    logLoss: logLoss,
+    brierScore: brierScore,
+    accuracy: accuracy,
+    auc: auc,
+    taskPassRate: taskPassRate,
+    learningTime: learningTime,
+    repetitionRatio: repetitionRatio,
+    retentionRate: retentionRate,
+    evaluate: evaluate,
+    formatPercent: formatPercent,
+    formatNumber: formatNumber
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* src/auth.js · inlined */
+/* SkillPath - 本地账户与会话（原型级）
+ * 注意：密码仅做非加密散列，用于演示交互，不具备生产安全性。
+ * 生产环境应替换为服务端认证 + HTTPS + 加盐慢散列（Argon2/bcrypt）+ 会话令牌。
+ * 全局命名空间：window.SkillPathAuth
+ */
+(function (global) {
+  'use strict';
+
+  var USERS_KEY = 'skillpath.users.v1';
+  var SESSION_KEY = 'skillpath.session.v1';
+  var STATE_PREFIX = 'skillpath.state.v1:';
+
+  function store(storage) { return storage || global.localStorage; }
+
+  /** 非加密散列，仅用于原型演示，防止明文出现在 localStorage */
+  function hash(password) {
+    var h = 5381;
+    var s = String(password || '');
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(16) + '-' + s.length.toString(16);
+  }
+
+  function readUsers(storage) {
+    try {
+      var raw = store(storage).getItem(USERS_KEY);
+      var users = raw ? JSON.parse(raw) : [];
+      return Array.isArray(users) ? users : [];
+    } catch (e) { return []; }
+  }
+
+  function writeUsers(users, storage) {
+    try { store(storage).setItem(USERS_KEY, JSON.stringify(users)); return true; }
+    catch (e) { return false; }
+  }
+
+  function validEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+  }
+
+  function uid() {
+    return 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function publicUser(u) {
+    if (!u) return null;
+    return { id: u.id, name: u.name, email: u.email, createdAt: u.createdAt, isDemo: !!u.isDemo };
+  }
+
+  function findByEmail(email, storage) {
+    var e = String(email || '').trim().toLowerCase();
+    return readUsers(storage).filter(function (u) { return u.email.toLowerCase() === e; })[0] || null;
+  }
+
+  function register(input, storage) {
+    var name = String(input.name || '').trim();
+    var email = String(input.email || '').trim();
+    var password = String(input.password || '');
+    if (name.length < 2) return { ok: false, error: '昵称至少需要 2 个字符' };
+    if (!validEmail(email)) return { ok: false, error: '请输入有效的邮箱地址' };
+    if (password.length < 6) return { ok: false, error: '密码至少需要 6 位' };
+    if (findByEmail(email, storage)) return { ok: false, error: '该邮箱已注册，请直接登录' };
+    var user = { id: uid(), name: name, email: email, passwordHash: hash(password), createdAt: Date.now(), isDemo: false };
+    var users = readUsers(storage);
+    users.push(user);
+    if (!writeUsers(users, storage)) return { ok: false, error: '本地存储不可用，无法完成注册' };
+    setSession(user.id, storage);
+    return { ok: true, user: publicUser(user) };
+  }
+
+  function login(input, storage) {
+    var email = String(input.email || '').trim();
+    var password = String(input.password || '');
+    var user = findByEmail(email, storage);
+    if (!user) return { ok: false, error: '账号不存在，请先注册' };
+    if (user.passwordHash !== hash(password)) return { ok: false, error: '密码不正确' };
+    setSession(user.id, storage);
+    return { ok: true, user: publicUser(user) };
+  }
+
+  function setSession(id, storage) {
+    try { store(storage).setItem(SESSION_KEY, JSON.stringify({ userId: id, at: Date.now() })); }
+    catch (e) { /* ignore */ }
+  }
+
+  function current(storage) {
+    try {
+      var raw = store(storage).getItem(SESSION_KEY);
+      if (!raw) return null;
+      var id = JSON.parse(raw).userId;
+      var user = readUsers(storage).filter(function (u) { return u.id === id; })[0] || null;
+      return publicUser(user);
+    } catch (e) { return null; }
+  }
+
+  function logout(storage) {
+    try { store(storage).removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+  }
+
+  /** 确保演示账号存在并返回可登录的账户信息 */
+  function ensureDemo(storage) {
+    var demo = findByEmail('demo@skillpath.cn', storage);
+    if (!demo) {
+      demo = { id: 'u-demo', name: '演示学习者', email: 'demo@skillpath.cn',
+        passwordHash: hash('demo1234'), createdAt: Date.now(), isDemo: true };
+      var users = readUsers(storage);
+      users.push(demo);
+      writeUsers(users, storage);
+    }
+    return { email: demo.email, password: 'demo1234' };
+  }
+
+  function stateKey(user) {
+    return STATE_PREFIX + (user && user.id ? user.id : 'anonymous');
+  }
+
+  function listUsers(storage) {
+    return readUsers(storage).map(publicUser);
+  }
+
+  function updateProfile(userId, patch, storage) {
+    var users = readUsers(storage);
+    var found = false;
+    users.forEach(function (u) {
+      if (u.id === userId) {
+        if (patch.name && String(patch.name).trim().length >= 2) u.name = String(patch.name).trim();
+        found = true;
+      }
+    });
+    if (!found) return null;
+    writeUsers(users, storage);
+    return publicUser(users.filter(function (u) { return u.id === userId; })[0]);
+  }
+
+  global.SkillPathAuth = {
+    USERS_KEY: USERS_KEY,
+    SESSION_KEY: SESSION_KEY,
+    STATE_PREFIX: STATE_PREFIX,
+    hash: hash,
+    validEmail: validEmail,
+    register: register,
+    login: login,
+    logout: logout,
+    current: current,
+    ensureDemo: ensureDemo,
+    stateKey: stateKey,
+    listUsers: listUsers,
+    updateProfile: updateProfile
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* src/engine.js · inlined */
+/* SkillPath - 状态引擎：串联诊断、BKT 更新、路径重规划、复习与评测
+ * 全局命名空间：window.SkillPathEngine
+ */
+(function (global) {
+  'use strict';
+
+  var D = global.SkillPathData;
+  var BKT = global.SkillPathBKT;
+  var Planner = global.SkillPathPlanner;
+  var Scheduler = global.SkillPathScheduler;
+  var Metrics = global.SkillPathMetrics;
+  var KEY = 'skillpath.state.v1';
+
+  function defaults() {
+    return {
+      version: 1,
+      stage: 'home',
+      goalTitle: '两天内掌握 Agent 开发',
+      deadlineHours: D.defaults.deadlineHours,
+      bktParams: Object.assign({}, D.defaults.bkt),
+      schedulerCfg: Object.assign({}, D.defaults.scheduler),
+      mastery: {},
+      lastSeen: {},
+      diagnostic: {},
+      history: {},
+      reviews: {},
+      attempts: [],
+      sessions: [],
+      predictions: [],
+      completed: [],
+      plan: null,
+      activeNode: null,
+      activeSession: null,
+      fitted: null
+    };
+  }
+
+  function createState() { return defaults(); }
+
+  function save(state, storage, key) {
+    try { (storage || global.localStorage).setItem(key || KEY, JSON.stringify(state)); return true; }
+    catch (e) { return false; }
+  }
+
+  function load(storage, key) {
+    try {
+      var raw = (storage || global.localStorage).getItem(key || KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (s.version !== 1) return null;
+      return Object.assign(defaults(), s);
+    } catch (e) { return null; }
+  }
+
+  function reset(storage, key) {
+    try { (storage || global.localStorage).removeItem(key || KEY); } catch (e) { /* ignore */ }
+    return defaults();
+  }
+
+  function ensureNode(state, id) {
+    if (state.mastery[id] == null) state.mastery[id] = state.bktParams.pInit;
+    if (!state.history[id]) state.history[id] = [];
+    if (!state.lastSeen[id]) state.lastSeen[id] = Date.now();
+    if (!state.reviews[id]) state.reviews[id] = Scheduler.newRecord(id, state.schedulerCfg);
+  }
+
+  function decayedMastery(state, now) {
+    var out = {};
+    D.knowledgePoints.forEach(function (n) {
+      var last = state.lastSeen[n.id] || now;
+      var days = (now - last) / 86400000;
+      out[n.id] = BKT.forget(state.mastery[n.id] == null ? state.bktParams.pInit : state.mastery[n.id], Math.max(0, days), state.bktParams);
+    });
+    return out;
+  }
+
+  function recordObservation(state, id, correct, meta, now) {
+    ensureNode(state, id);
+    var t = now || Date.now();
+    var days = Math.max(0, (t - (state.lastSeen[id] || t)) / 86400000);
+    var isDiagnostic = !!(meta && meta.type === 'diagnostic');
+    var res = BKT.update(state.mastery[id], correct, state.bktParams, days, { learn: !isDiagnostic });
+    state.mastery[id] = res.pL;
+    state.lastSeen[id] = t;
+    state.predictions.push({ p: res.predicted, y: correct ? 1 : 0, nodeId: id, taskId: (meta && meta.taskId) || null, time: t });
+    state.history[id].push({ correct: !!correct, time: t, type: (meta && meta.type) || 'diagnostic', taskId: (meta && meta.taskId) || null });
+    return res;
+  }
+
+  /** 诊断题提交：一题对应一个知识点，建立初始掌握度 */
+  function submitDiagnostic(state, nodeId, choice, now) {
+    var node = D.getNode(nodeId);
+    if (!node || !node.diagnostic || !node.diagnostic.length) return { ok: false, error: 'no diagnostic question' };
+    var q = node.diagnostic[0];
+    var correct = Number(choice) === q.answer;
+    var res = recordObservation(state, nodeId, correct, { type: 'diagnostic', taskId: q.id }, now);
+    state.diagnostic[nodeId] = { choice: Number(choice), correct: correct, time: now || Date.now() };
+    state.reviews[nodeId] = Scheduler.review(state.reviews[nodeId] || Scheduler.newRecord(nodeId, state.schedulerCfg), correct, res.pL, now || Date.now(), state.schedulerCfg);
+    return { ok: true, correct: correct, explain: q.explain, pL: res.pL };
+  }
+
+  function recomputePlan(state, now) {
+    var m = decayedMastery(state, now || Date.now());
+    state.plan = Planner.planPath({
+      nodes: D.knowledgePoints,
+      mastery: m,
+      deadlineHours: state.deadlineHours,
+      threshold: D.defaults.masteryThreshold,
+      masteredThreshold: D.defaults.masteredThreshold
+    });
+    state.plan.generatedAt = now || Date.now();
+    return state.plan;
+  }
+
+  function startNode(state, id, now) {
+    var t = now || Date.now();
+    state.activeNode = id;
+    state.activeSession = { nodeId: id, start: t, plannedMinutes: D.getNode(id) ? D.getNode(id).minutes : 60 };
+    return state.activeSession;
+  }
+
+  function endSession(state, now) {
+    if (!state.activeSession) return null;
+    var s = Object.assign({}, state.activeSession, { end: now || Date.now() });
+    state.sessions.push(s);
+    state.activeSession = null;
+    return s;
+  }
+
+  /**
+   * 验证任务提交。result: {passed, type, taskId, detail}
+   */
+  function submitVerification(state, id, result, now) {
+    var t = now || Date.now();
+    var correct = !!result.passed;
+    var res = recordObservation(state, id, correct, { type: result.type || 'verify', taskId: result.taskId }, t);
+    state.attempts.push({ nodeId: id, taskId: result.taskId || null, type: result.type || 'verify', passed: correct, time: t, detail: result.detail || null });
+    state.reviews[id] = Scheduler.review(state.reviews[id] || Scheduler.newRecord(id, state.schedulerCfg), correct, res.pL, t, state.schedulerCfg);
+    if (correct && state.completed.indexOf(id) === -1) state.completed.push(id);
+    if (state.activeSession && state.activeSession.nodeId === id) endSession(state, t);
+    recomputePlan(state, t);
+    return { pL: res.pL, correct: correct, planChanged: true };
+  }
+
+  /** 间隔复习提交 */
+  function submitReview(state, id, correct, now) {
+    var t = now || Date.now();
+    var res = recordObservation(state, id, correct, { type: 'review', taskId: null }, t);
+    state.reviews[id] = Scheduler.review(state.reviews[id] || Scheduler.newRecord(id, state.schedulerCfg), correct, res.pL, t, state.schedulerCfg);
+    recomputePlan(state, t);
+    return { pL: res.pL, intervalDays: state.reviews[id].intervalDays, dueAt: state.reviews[id].dueAt };
+  }
+
+  /** 用历史观测拟合 BKT 参数，便于对比默认参数 */
+  function fitParameters(state) {
+    var sequences = D.knowledgePoints.map(function (n) {
+      return { observations: (state.history[n.id] || []).map(function (o) { return { correct: o.correct, time: o.time }; }) };
+    }).filter(function (s) { return s.observations.length >= 2; });
+    if (sequences.length < 2) return null;
+    state.fitted = BKT.fit(sequences, state.bktParams);
+    return state.fitted;
+  }
+
+  function getReport(state, now) {
+    return Metrics.evaluate({
+      predictions: state.predictions,
+      attempts: state.attempts,
+      sessions: state.sessions,
+      path: (state.plan && state.plan.steps) || [],
+      completed: state.completed,
+      reviewResults: Object.keys(state.history).reduce(function (a, k) {
+        return a.concat(state.history[k].filter(function (h) { return h.type === 'review'; })
+          .map(function (h) { return { correct: h.correct }; }));
+      }, [])
+    });
+  }
+
+  function summary(state) {
+    var m = decayedMastery(state, Date.now());
+    var mastered = D.knowledgePoints.filter(function (n) { return (m[n.id] || 0) >= D.defaults.masteredThreshold; }).length;
+    return {
+      total: D.knowledgePoints.length,
+      mastered: mastered,
+      diagnosticDone: Object.keys(state.diagnostic).length,
+      attempts: state.attempts.length,
+      weak: D.knowledgePoints.filter(function (n) { return (m[n.id] || 0) < D.defaults.masteryThreshold; }).map(function (n) { return n.id; })
+    };
+  }
+
+  global.SkillPathEngine = {
+    KEY: KEY,
+    createState: createState,
+    save: save,
+    load: load,
+    reset: reset,
+    ensureNode: ensureNode,
+    decayedMastery: decayedMastery,
+    submitDiagnostic: submitDiagnostic,
+    recomputePlan: recomputePlan,
+    startNode: startNode,
+    endSession: endSession,
+    submitVerification: submitVerification,
+    submitReview: submitReview,
+    fitParameters: fitParameters,
+    getReport: getReport,
+    summary: summary
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* src/ai.js · inlined */
+/* SkillPath AI 客户端
+ * 只与本机代理服务通信，不接触、不保存任何 API 密钥。
+ * 代理不可用或调用失败时，所有方法返回 null，由调用方走本地降级。
+ */
+(function (global) {
+  'use strict';
+
+  var DEFAULT_ENDPOINT = 'http://127.0.0.1:8787';
+  var ready = false;
+  var lastCheck = 0;
+  var checking = null;
+  var endpointOverride = null;
+
+  function endpoint() {
+    if (endpointOverride) return endpointOverride.replace(/\/$/, '');
+    try {
+      var saved = global.localStorage && global.localStorage.getItem('skillpath.ai.endpoint');
+      if (saved) return String(saved).replace(/\/$/, '');
+    } catch (e) { /* 存储不可用时用默认值 */ }
+    return DEFAULT_ENDPOINT;
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) { done = true; reject(new Error('AI 请求超时')); }
+      }, ms);
+      Promise.resolve(promise).then(function (v) {
+        if (done) return; done = true; clearTimeout(timer); resolve(v);
+      }, function (e) {
+        if (done) return; done = true; clearTimeout(timer); reject(e);
+      });
+    });
+  }
+
+  function check(force) {
+    if (checking) return checking;
+    if (!force && Date.now() - lastCheck < 30000) return Promise.resolve(ready);
+    if (typeof global.fetch !== 'function') {
+      ready = false; lastCheck = Date.now();
+      return Promise.resolve(false);
+    }
+    checking = withTimeout(
+      global.fetch(endpoint() + '/api/health', { method: 'GET' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return !!(j && j.ok && j.configured); })
+        .catch(function () { return false; }), 2500
+    ).then(function (v) {
+      ready = v; lastCheck = Date.now(); checking = null; return v;
+    }, function () {
+      ready = false; lastCheck = Date.now(); checking = null; return false;
+    });
+    return checking;
+  }
+
+  function post(api, body, timeoutMs) {
+    if (typeof global.fetch !== 'function') return Promise.resolve(null);
+    return withTimeout(
+      global.fetch(endpoint() + api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return j && !j.error ? j : null; })
+        .catch(function () { return null; }), timeoutMs || 30000
+    ).catch(function () { return null; });
+  }
+
+  function setEndpoint(url) {
+    endpointOverride = url ? String(url).replace(/\/$/, '') : null;
+    try {
+      if (endpointOverride) global.localStorage.setItem('skillpath.ai.endpoint', endpointOverride);
+      else global.localStorage.removeItem('skillpath.ai.endpoint');
+    } catch (e) { /* 忽略 */ }
+    ready = false; lastCheck = 0;
+    return endpointOverride;
+  }
+
+  global.SkillPathAI = {
+    check: check,
+    isReady: function () { return ready; },
+    endpoint: endpoint,
+    setEndpoint: setEndpoint,
+    scoreExplain: function (payload) { return post('/api/score-explain', payload, 30000); },
+    generateMaterial: function (payload) { return post('/api/generate-material', payload, 60000); },
+    ragQuery: function (payload) { return post('/api/rag-query', payload, 30000); }
+  };
+})(window);
+
+</script>
+<script>
+/* src/app.js · inlined */
+/* SkillPath - 原型交互层 */
+(function () {
+  'use strict';
+
+  var D = window.SkillPathData;
+  var BKT = window.SkillPathBKT;
+  var Planner = window.SkillPathPlanner;
+  var Scheduler = window.SkillPathScheduler;
+  var Metrics = window.SkillPathMetrics;
+  var Auth = window.SkillPathAuth;
+  var Engine = window.SkillPathEngine;
+  var AI = window.SkillPathAI;
+
+  var currentUser = Auth.current();
+  var state = currentUser ? (Engine.load(null, Auth.stateKey(currentUser)) || Engine.createState()) : Engine.createState();
+  var route = currentUser ? 'app' : 'landing';
+  var authMode = 'login';
+  var stage = state.stage || 'home';
+  var activeLearnId = null;
+  var draft = { code: {}, practical: {}, explain: {} };
+  var lastTestResults = null;
+  var sandboxToken = 0;
+  var sandboxHandler = null;
+
+  var main = document.getElementById('main');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pct(v) { return (v * 100).toFixed(0) + '%'; }
+  function colorFor(p) {
+    if (p >= D.defaults.masteredThreshold) return '#16864f';
+    if (p >= D.defaults.masteryThreshold) return '#2f6df6';
+    if (p >= 0.4) return '#c18312';
+    return '#cf3b3b';
+  }
+  function tagFor(p) {
+    var l = BKT.masteryLabel(p, D.defaults.masteryThreshold);
+    return '<span class="tag ' + l.color + '">' + l.label + ' ' + pct(p) + '</span>';
+  }
+
+  function persist() {
+    Engine.save(state, null, currentUser ? Auth.stateKey(currentUser) : null);
+    if (route === 'app') { renderSidebar(); renderInsights(); }
+  }
+
+  function updateAiStatus() {
+    var ready = !!(AI && AI.isReady());
+    var label = ready ? 'AI 服务已连接 · 智能评分与检索可用' : 'AI 服务未连接 · 使用本地降级';
+    var dot = document.getElementById('aiStatusDot');
+    if (dot) dot.className = 'status-dot' + (ready ? ' live' : '');
+    var s = document.getElementById('aiServiceStatus');
+    if (s) s.textContent = label;
+    var hint = document.getElementById('aiServiceHint');
+    if (hint) hint.textContent = ready ? 'DeepSeek 代理已就绪' : '需启动本地 AI 代理';
+  }
+
+  function setStage(s) {
+    stage = s;
+    state.stage = s;
+    persist();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------------- Shell ---------------- */
+
+  function renderNav() {
+    var dots = {
+      home: document.getElementById('dotHome'),
+      settings: document.getElementById('dotSettings'),
+      diagnostic: document.getElementById('dotDiagnostic'),
+      path: document.getElementById('dotPath'),
+      learn: document.getElementById('dotLearn'),
+      review: document.getElementById('dotReview'),
+      eval: document.getElementById('dotEval')
+    };
+    var diagnosticDone = Object.keys(state.diagnostic).length;
+    dots.diagnostic.className = 'nav-dot ' + (diagnosticDone === D.knowledgePoints.length ? 'done' : diagnosticDone ? 'live' : '');
+    dots.path.className = 'nav-dot ' + (state.plan ? 'done' : '');
+    dots.learn.className = 'nav-dot ' + (state.attempts.length ? (state.completed.length >= D.knowledgePoints.length ? 'done' : 'live') : '');
+    dots.review.className = 'nav-dot ' + (Object.keys(state.reviews).some(function (k) { return state.reviews[k].repetitions > 0; }) ? 'live' : '');
+    dots.eval.className = 'nav-dot ' + (state.predictions.length ? 'live' : '');
+    dots.home.className = 'nav-dot done';
+    dots.settings.className = 'nav-dot';
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-stage') === stage);
+    });
+  }
+
+  function renderSidebar() {
+    var m = Engine.decayedMastery(state, Date.now());
+    var mastered = D.knowledgePoints.filter(function (n) { return m[n.id] >= D.defaults.masteredThreshold; }).length;
+    document.getElementById('goalTitle').textContent = state.goalTitle || '两天内掌握 Agent 开发';
+    document.getElementById('goalMeta').textContent =
+      '已诊断 ' + Object.keys(state.diagnostic).length + '/' + D.knowledgePoints.length +
+      ' · 已掌握 ' + mastered + '/' + D.knowledgePoints.length;
+    var html = D.knowledgePoints.map(function (n) {
+      var p = m[n.id] || 0;
+      return '<div class="mini-row"><span class="mini-name" title="' + esc(n.name) + '">' + esc(n.short) + '</span>' +
+        '<span class="mini-val">' + p.toFixed(2) + '</span>' +
+        '<span class="mini-bar"><i style="width:' + (p * 100).toFixed(0) + '%;background:' + colorFor(p) + '"></i></span></div>';
+    }).join('');
+    document.getElementById('miniMastery').innerHTML = html;
+  }
+
+  function renderInsights() {
+    var m = Engine.decayedMastery(state, Date.now());
+    var out = [];
+    var weak = D.knowledgePoints.filter(function (n) { return (m[n.id] || 0) < D.defaults.masteryThreshold; });
+    if (Object.keys(state.diagnostic).length < D.knowledgePoints.length) {
+      out.push(['warn', '诊断尚未完成，当前掌握度仅为估计。建议完成全部 ' + D.knowledgePoints.length + ' 题后再看路径。']);
+    }
+    if (state.plan) {
+      if (!state.plan.feasible) {
+        out.push(['risk', '预计学习时长 <b>' + Math.round(state.plan.totalMinutes / 60) + 'h</b> 超出 ' + state.deadlineHours + 'h 预算，后段任务已标记为超预算。']);
+      }
+      var hi = state.plan.gaps.filter(function (g) { return g.type === 'pseudo-mastery'; });
+      if (hi.length) out.push(['risk', '检测到 <b>' + hi.length + '</b> 处伪掌握：答对但前置薄弱，建议回验。']);
+      var blocked = state.plan.gaps.filter(function (g) { return g.type === 'blocked'; });
+      if (blocked.length) out.push(['warn', '存在 <b>' + blocked.length + '</b> 处连锁薄弱，路径已优先处理前置。']);
+    }
+    if (state.attempts.length) {
+      var rate = Metrics.taskPassRate(state.attempts);
+      out.push([rate >= 0.7 ? 'good' : 'risk', '当前验证通过率 <b>' + pct(rate) + '</b>（' + state.attempts.length + ' 次尝试）。']);
+    }
+    if (weak.length === 0) out.push(['good', '全部知识点达到基本掌握阈值，可进入保持率检验。']);
+    document.getElementById('insights').innerHTML = out.map(function (x) {
+      return '<div class="insight ' + x[0] + '">' + x[1] + '</div>';
+    }).join('') || '<div class="insight">开始诊断后，这里会给出动态风险提示。</div>';
+  }
+
+  function render() {
+    if (route === 'landing') return renderLanding();
+    if (route === 'auth') return renderAuth();
+    if (!currentUser) { route = 'landing'; return renderLanding(); }
+    renderNav();
+    renderSidebar();
+    renderInsights();
+    updateAiStatus();
+    if (stage === 'home') renderHome();
+    else if (stage === 'diagnostic') renderDiagnostic();
+    else if (stage === 'path') renderPath();
+    else if (stage === 'learn') renderLearn();
+    else if (stage === 'review') renderReview();
+    else if (stage === 'settings') renderSettings();
+    else renderEval();
+  }
+
+  function showRoute(r) {
+    route = r;
+    document.getElementById('landingView').hidden = r !== 'landing';
+    document.getElementById('authView').hidden = r !== 'auth';
+    document.getElementById('appShell').hidden = r !== 'app';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------------- 首页 / 登录 ---------------- */
+
+  function renderLanding() {
+    document.getElementById('btnLandingLogin').textContent = currentUser ? '进入应用' : '登录';
+  }
+
+  function renderAuth() {
+    var reg = authMode === 'register';
+    document.getElementById('authTitle').textContent = reg ? '创建账号' : '欢迎回来';
+    document.getElementById('authSubtitle').textContent = reg ? '注册后即可保存你的学习进度' : '登录后继续你的学习路径';
+    document.getElementById('fieldName').hidden = !reg;
+    document.getElementById('fieldPassword2').hidden = !reg;
+    document.getElementById('btnAuthSubmit').textContent = reg ? '注册并进入' : '登录';
+    document.getElementById('authPassword').autocomplete = reg ? 'new-password' : 'current-password';
+    Array.prototype.forEach.call(document.querySelectorAll('.auth-tab'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-auth-mode') === authMode);
+    });
+    document.getElementById('authError').hidden = true;
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    renderAuth();
+  }
+
+  function authError(msg) {
+    var box = document.getElementById('authError');
+    box.textContent = msg;
+    box.hidden = false;
+  }
+
+  function submitAuth() {
+    var input = {
+      name: document.getElementById('authName').value,
+      email: document.getElementById('authEmail').value,
+      password: document.getElementById('authPassword').value
+    };
+    var res;
+    if (authMode === 'register') {
+      var again = document.getElementById('authPassword2').value;
+      if (input.password !== again) return authError('两次输入的密码不一致');
+      res = Auth.register(input);
+    } else {
+      res = Auth.login(input);
+    }
+    if (!res.ok) return authError(res.error);
+    enterApp(res.user);
+  }
+
+  function enterDemo() {
+    var demo = Auth.ensureDemo();
+    var res = Auth.login({ email: demo.email, password: demo.password });
+    if (!res.ok) return authError(res.error);
+    enterApp(res.user);
+  }
+
+  function enterApp(user) {
+    currentUser = user;
+    state = Engine.load(null, Auth.stateKey(user)) || Engine.createState();
+    if (!state.plan) Engine.recomputePlan(state);
+    stage = state.stage || 'home';
+    activeLearnId = null;
+    lastTestResults = null;
+    draft = { code: {}, practical: {}, explain: {} };
+    document.getElementById('userAvatar').textContent = (user.name || '学').slice(0, 1);
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('deadlineHours').value = state.deadlineHours;
+    Engine.save(state, null, Auth.stateKey(user));
+    showRoute('app');
+    if (AI) AI.check().then(updateAiStatus);
+  }
+
+  function logout() {
+    Auth.logout();
+    currentUser = null;
+    state = Engine.createState();
+    document.getElementById('userMenu').hidden = true;
+    showRoute('landing');
+  }
+
+  /* ---------------- 学习总览 ---------------- */
+
+  function renderHome() {
+    var m = Engine.decayedMastery(state, Date.now());
+    var mastered = D.knowledgePoints.filter(function (n) { return m[n.id] >= D.defaults.masteredThreshold; }).length;
+    var diagDone = Object.keys(state.diagnostic).length;
+    var overall = D.knowledgePoints.reduce(function (s, n) { return s + (m[n.id] || 0); }, 0) / D.knowledgePoints.length;
+    var hour = new Date().getHours();
+    var greet = hour < 6 ? '夜深了' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
+    var next = state.plan && state.plan.steps.filter(function (s) { return state.completed.indexOf(s.id) === -1; })[0];
+    var cta = diagDone < D.knowledgePoints.length
+      ? { label: '继续诊断测试', stage: 'diagnostic', hint: '还有 ' + (D.knowledgePoints.length - diagDone) + ' 道题未作答' }
+      : next ? { label: '继续学习：' + next.name, stage: 'learn', hint: '预计 ' + next.minutes + ' 分钟 · 优先级 ' + next.score.toFixed(2) }
+      : { label: '查看学习效果', stage: 'eval', hint: '所有节点已完成，进入保持率检验' };
+
+    var h = [];
+    h.push('<div class="page-head"><div class="eyebrow">Overview</div><h1>' + greet + '，' + esc(currentUser ? currentUser.name : '学习者') + '</h1>' +
+      '<p class="lead">这是你的自适应学习工作台。系统会持续根据掌握度调整路径，你只需要关注当前推荐的那一步。</p></div>');
+    h.push('<div class="home-hero"><div><h2>' + esc(state.goalTitle || '两天内掌握 Agent 开发') + '</h2>' +
+      '<p>' + esc(cta.hint) + ' · 目标周期 ' + state.deadlineHours + ' 小时</p>' +
+      '<div class="row" style="margin-top:14px"><button class="btn primary" data-action="goto" data-stage="' + cta.stage + '">' + esc(cta.label) + ' →</button>' +
+      '<button class="btn" data-action="goto" data-stage="path">查看知识图谱</button></div></div>' +
+      '<div class="home-ring" style="--ring:' + (overall * 100).toFixed(0) + '%"><span>' + pct(overall) + '</span></div></div>');
+    h.push('<div class="stat-grid">' +
+      '<div class="stat"><div class="stat-label">诊断完成</div><div class="stat-value">' + diagDone + '/' + D.knowledgePoints.length + '</div><div class="stat-note">初始掌握度估计</div></div>' +
+      '<div class="stat"><div class="stat-label">已掌握节点</div><div class="stat-value">' + mastered + '</div><div class="stat-note">阈值 ' + D.defaults.masteredThreshold + '</div></div>' +
+      '<div class="stat"><div class="stat-label">待学步骤</div><div class="stat-value">' + (state.plan ? state.plan.steps.length : '—') + '</div><div class="stat-note">已跳过 ' + (state.plan ? state.plan.skipped.length : 0) + ' 个重复节点</div></div>' +
+      '<div class="stat"><div class="stat-label">验证尝试</div><div class="stat-value">' + state.attempts.length + '</div><div class="stat-note">通过率 ' + Metrics.formatPercent(Metrics.taskPassRate(state.attempts)) + '</div></div>' +
+      '</div>');
+    h.push('<div class="quick-grid">' +
+      quick('◎', '诊断测试', '用题目定位薄弱点', 'diagnostic') +
+      quick('⌘', '动态路径', '依赖图与断层检测', 'path') +
+      quick('◷', '间隔复习', '守住长期知识保持', 'review') +
+      '</div>');
+    h.push('<div class="card" style="margin-top:16px"><div class="card-head"><h2>最近活动</h2>' +
+      '<button class="btn sm" data-action="goto" data-stage="eval">完整评估报告</button></div>');
+    var events = state.attempts.map(function (a) { return { time: a.time, name: D.getNode(a.nodeId) ? D.getNode(a.nodeId).name : a.nodeId, ok: a.passed, kind: a.type }; })
+      .concat(Object.keys(state.history).reduce(function (acc, k) {
+        return acc.concat(state.history[k].filter(function (x) { return x.type === 'review'; }).map(function (x) {
+          return { time: x.time, name: D.getNode(k) ? D.getNode(k).name : k, ok: x.correct, kind: '间隔复习' };
+        }));
+      }, []))
+      .sort(function (a, b) { return b.time - a.time; }).slice(0, 6);
+    if (!events.length) h.push('<div class="empty"><b>还没有学习记录</b>从诊断测试开始，系统会逐步填充这里。</div>');
+    events.forEach(function (e) {
+      h.push('<div class="activity-row"><span class="small muted">' + new Date(e.time).toLocaleDateString('zh-CN') + '</span>' +
+        '<span>' + esc(e.name) + ' <span class="muted small">· ' + esc(e.kind) + '</span></span>' +
+        '<span class="tag ' + (e.ok ? 'green' : 'red') + '">' + (e.ok ? '通过' : '未通过') + '</span></div>');
+    });
+    h.push('</div>');
+    main.innerHTML = h.join('');
+  }
+
+  function quick(icon, title, desc, target) {
+    return '<button class="quick" data-action="goto" data-stage="' + target + '"><div class="quick-icon">' + icon + '</div>' +
+      '<b>' + esc(title) + '</b><span>' + esc(desc) + '</span></button>';
+  }
+
+  /* ---------------- 设置 ---------------- */
+
+  function renderSettings() {
+    var h = [];
+    h.push('<div class="page-head"><div class="eyebrow">Settings</div><h1>账号与设置</h1><p class="lead">管理你的学习目标、账号信息和本地数据。</p></div>');
+    h.push('<div class="card"><h2>学习目标</h2>');
+    h.push('<div class="setting-row"><div class="setting-label"><b>目标名称</b><span>显示在侧栏与总览页</span></div>' +
+      '<input type="text" id="settingGoalTitle" value="' + esc(state.goalTitle || '') + '"></div>');
+    h.push('<div class="setting-row"><div class="setting-label"><b>目标周期</b><span>2 到 720 小时，修改后自动重算路径</span></div>' +
+      '<input type="number" id="settingDeadline" min="2" max="720" value="' + state.deadlineHours + '"></div>');
+    h.push('<div class="setting-row"><div class="setting-label"><b>保存设置</b><span>路径会按新目标重新规划</span></div>' +
+      '<div><button class="btn primary" data-action="save-goal">保存并重算路径</button></div></div></div>');
+    h.push('<div class="card"><h2>账号信息</h2>');
+    h.push('<div class="setting-row"><div class="setting-label"><b>昵称</b><span>用于学习总览问候</span></div>' +
+      '<div class="row"><input type="text" id="settingName" value="' + esc(currentUser ? currentUser.name : '') + '">' +
+      '<button class="btn sm" data-action="save-profile">保存</button></div></div>');
+    h.push('<div class="setting-row"><div class="setting-label"><b>邮箱</b><span>本地演示账号</span></div><div>' + esc(currentUser ? currentUser.email : '—') + '</div></div>');
+    h.push('<div class="setting-row"><div class="setting-label"><b>注册时间</b><span>数据仅存于本机</span></div><div>' +
+      (currentUser && currentUser.createdAt ? new Date(currentUser.createdAt).toLocaleString('zh-CN') : '—') + '</div></div></div>');
+    h.push('<div class="card"><h2>AI 服务（可选）</h2>' +
+      '<p class="small muted">连接本机代理后，解释题启用语义评分，学习材料可按需生成，并可用检索问答追问。未连接时全部功能自动降级到本地逻辑，不影响学习闭环。</p>' +
+      '<div class="setting-row"><div class="setting-label"><b>连接状态</b><span id="aiServiceStatus">' +
+      (AI && AI.isReady() ? 'AI 服务已连接 · 智能评分与检索可用' : 'AI 服务未连接 · 使用本地降级') + '</span></div>' +
+      '<span class="status-dot" id="aiStatusDot"></span></div>' +
+      '<div class="setting-row"><div class="setting-label"><b>服务地址</b><span>默认 http://127.0.0.1:8787</span></div>' +
+      '<div class="row"><input type="text" id="aiEndpoint" value="' + esc(AI ? AI.endpoint() : '') + '">' +
+      '<button class="btn sm" data-action="save-ai-endpoint">保存并重连</button></div></div>' +
+      '<div class="notice">启动方式：在项目目录运行 <code>node server/index.js</code>。密钥只存于本地 .env.local，不会进入前端或单文件版。</div></div>');
+    h.push('<div class="card"><h2>学习数据</h2><table class="table"><tbody>' +
+      '<tr><td>诊断记录</td><td class="num">' + Object.keys(state.diagnostic).length + '</td></tr>' +
+      '<tr><td>观测样本</td><td class="num">' + state.predictions.length + '</td></tr>' +
+      '<tr><td>验证尝试</td><td class="num">' + state.attempts.length + '</td></tr>' +
+      '<tr><td>复习记录</td><td class="num">' + Object.keys(state.reviews).length + '</td></tr>' +
+      '<tr><td>BKT 先验 pInit</td><td class="num mono">' + state.bktParams.pInit.toFixed(2) + '</td></tr>' +
+      '</tbody></table><div class="row" style="margin-top:12px"><button class="btn" data-action="export">导出全部数据</button></div></div>');
+    h.push('<div class="danger-zone"><h3>危险操作</h3><p class="small">重置只清除当前账号的学习记录，不会影响其他账号，也不会删除账号本身。</p>' +
+      '<button class="btn sm" data-action="clear-progress">重置当前学习进度</button></div>');
+    main.innerHTML = h.join('');
+  }
+
+  /* ---------------- 诊断 ---------------- */
+
+  function renderDiagnostic() {
+    var done = Object.keys(state.diagnostic).length;
+    var total = D.knowledgePoints.length;
+    var h = [];
+    h.push('<div class="page-head"><div class="eyebrow">Step 01 · Diagnostic</div><h1>先测，再学</h1>' +
+      '<p class="lead">系统不会先给你一份固定计划。每个知识点一道诊断题，用来估计你的初始掌握度；答错并不只是记一笔，而是会改变后续路径的优先级。</p></div>');
+    h.push('<div class="card"><div class="card-head"><h2>诊断进度</h2><span class="small muted">' + done + ' / ' + total + '</span></div>' +
+      '<div class="progress"><i style="width:' + (done / total * 100).toFixed(0) + '%"></i></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn primary" data-action="finish-diagnostic" ' + (done < total ? 'disabled' : '') + '>完成诊断并生成学习路径 →</button>' +
+      '<span class="small muted">BKT 先验掌握度 ' + state.bktParams.pInit.toFixed(2) + ' · 掌握阈值 ' + D.defaults.masteryThreshold + '</span></div>');
+    h.push('<div class="notice" style="margin:10px 0 0">想快速看动态效果？<button class="btn sm" data-action="demo-seed">载入「已有基础的学习者」演示状态</button>' +
+      ' 将预置 4 个已掌握节点和 1 处伪掌握断层。</div></div>');
+
+    D.knowledgePoints.forEach(function (n, i) {
+      var q = n.diagnostic[0];
+      var ans = state.diagnostic[n.id];
+      h.push('<div class="q-card ' + (ans ? 'answered' : '') + '" data-qid="' + n.id + '">' +
+        '<div class="q-top"><div><div class="q-index">' + esc(n.short) + ' · 依赖：' +
+        (n.deps.length ? esc(n.deps.map(function (d) { return D.getNode(d).short; }).join('、')) : '无') + '</div>' +
+        '<div class="q-title" style="margin-top:4px">' + esc(q.prompt) + '</div></div>' +
+        '<div>' + (ans ? (ans.correct ? '<span class="tag green">已答对</span>' : '<span class="tag red">待补</span>') : '<span class="tag">未作答</span>') + '</div></div>');
+      h.push('<div class="options">');
+      q.options.forEach(function (o, oi) {
+        var cls = '';
+        if (ans) {
+          if (oi === q.answer) cls = ' correct';
+          else if (oi === ans.choice) cls = ' wrong';
+        }
+        h.push('<label class="opt' + cls + '"><input type="radio" name="q-' + n.id + '" value="' + oi + '" ' +
+          (ans && ans.choice === oi ? 'checked' : '') + (ans ? ' disabled' : '') + '><span>' + esc(o) + '</span></label>');
+      });
+      h.push('</div>');
+      if (ans) {
+        h.push('<div class="q-feedback ' + (ans.correct ? 'ok' : 'no') + '"><b>' + (ans.correct ? '回答正确。' : '回答有误。') + '</b> ' + esc(q.explain) +
+          ' 当前掌握度估计 <b>' + (state.mastery[n.id] || 0).toFixed(2) + '</b>。</div>');
+      } else {
+        h.push('<div class="row" style="margin-top:10px"><button class="btn sm primary" data-action="diagnostic-submit" data-id="' + n.id + '">提交本题</button></div>');
+      }
+      h.push('</div>');
+    });
+    main.innerHTML = h.join('');
+  }
+
+  /* ---------------- 知识图谱与路径 ---------------- */
+
+  function layers() {
+    var byId = {};
+    D.knowledgePoints.forEach(function (n) { byId[n.id] = n; });
+    var memo = {};
+    function depth(id, visiting) {
+      if (memo[id] != null) return memo[id];
+      if (visiting[id]) return 0;
+      visiting[id] = true;
+      var d = byId[id].deps.length ? 1 + Math.max.apply(null, byId[id].deps.map(function (x) { return depth(x, visiting); })) : 0;
+      visiting[id] = false;
+      memo[id] = d;
+      return d;
+    }
+    D.knowledgePoints.forEach(function (n) { depth(n.id, {}); });
+    return memo;
+  }
+
+  function graphSVG(mastery) {
+    var lay = layers();
+    var groups = {};
+    D.knowledgePoints.forEach(function (n) {
+      var l = lay[n.id];
+      (groups[l] = groups[l] || []).push(n);
+    });
+    var keys = Object.keys(groups).map(Number).sort(function (a, b) { return a - b; });
+    var maxRows = Math.max.apply(null, keys.map(function (k) { return groups[k].length; }));
+    var W = 150 * keys.length + 190;
+    var H = 78 * maxRows + 70;
+    var pos = {};
+    keys.forEach(function (l) {
+      groups[l].forEach(function (n, i) {
+        pos[n.id] = { x: 28 + l * 150, y: 36 + i * 78 };
+      });
+    });
+    var h = ['<svg class="graph-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg">'];
+    h.push('<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+      '<path d="M 0 0 L 10 5 L 0 10 z" fill="#b9c2cd"/></marker></defs>');
+    D.knowledgePoints.forEach(function (n) {
+      n.deps.forEach(function (d) {
+        if (!pos[d]) return;
+        var a = pos[d], b = pos[n.id];
+        h.push('<line x1="' + (a.x + 132) + '" y1="' + (a.y + 22) + '" x2="' + (b.x - 4) + '" y2="' + (b.y + 22) +
+          '" stroke="#c8d0da" stroke-width="1.4" marker-end="url(#arrow)"/>');
+      });
+    });
+    D.knowledgePoints.forEach(function (n) {
+      var p = pos[n.id], v = mastery[n.id] || 0, c = colorFor(v);
+      h.push('<g class="graph-node" data-action="graph-node" data-id="' + n.id + '">' +
+        '<rect x="' + p.x + '" y="' + p.y + '" width="132" height="44" rx="9" fill="#fff" stroke="' + c + '" stroke-width="1.6"/>' +
+        '<text x="' + (p.x + 10) + '" y="' + (p.y + 18) + '" font-size="11.5" font-weight="650" fill="#1f2733">' + esc(n.short) + '</text>' +
+        '<text x="' + (p.x + 10) + '" y="' + (p.y + 33) + '" font-size="10" fill="#8a95a3">' + v.toFixed(2) + ' · ' + n.minutes + 'min</text>' +
+        '<rect x="' + (p.x + 94) + '" y="' + (p.y + 10) + '" width="28" height="4" rx="2" fill="#e2e6eb"/>' +
+        '<rect x="' + (p.x + 94) + '" y="' + (p.y + 10) + '" width="' + (28 * v).toFixed(1) + '" height="4" rx="2" fill="' + c + '"/>' +
+        '</g>');
+    });
+    h.push('</svg>');
+    return h.join('');
+  }
+
+  function renderPath() {
+    if (!state.plan) Engine.recomputePlan(state);
+    var plan = state.plan;
+    var m = Engine.decayedMastery(state, Date.now());
+    var h = [];
+    h.push('<div class="page-head"><div class="eyebrow">Step 02 · Knowledge Graph</div><h1>依赖图驱动的动态路径</h1>' +
+      '<p class="lead">路径不是预设的：它基于当前掌握度、依赖关系和剩余时间实时计算。已掌握的节点直接跳过；前置薄弱的节点会被延后或标记为断层。</p></div>');
+    h.push('<div class="stat-grid">' +
+      '<div class="stat"><div class="stat-label">待学节点</div><div class="stat-value">' + plan.steps.length + '</div><div class="stat-note">共 ' + D.knowledgePoints.length + ' 个知识点</div></div>' +
+      '<div class="stat"><div class="stat-label">跳过重复</div><div class="stat-value">' + plan.skipped.length + '</div><div class="stat-note">节省 ' + plan.context.skippedMinutes + ' 分钟</div></div>' +
+      '<div class="stat"><div class="stat-label">预计时长</div><div class="stat-value">' + (plan.totalMinutes / 60).toFixed(1) + 'h</div><div class="stat-note">预算 ' + state.deadlineHours + 'h</div></div>' +
+      '<div class="stat"><div class="stat-label">断层风险</div><div class="stat-value" style="color:' + (plan.gaps.length ? 'var(--red)' : 'var(--green)') + '">' + plan.gaps.length + '</div><div class="stat-note">伪掌握 + 连锁阻塞</div></div>' +
+      '</div>');
+    h.push('<div class="card"><div class="card-head"><h2>知识依赖图谱</h2><span class="small muted">点击节点进入学习与验证</span></div>' +
+      '<div class="graph-wrap">' + graphSVG(m) + '</div>' +
+      '<div class="row" style="margin-top:11px"><span class="tag green">已掌握 ≥0.85</span><span class="tag blue">基本掌握 ≥0.75</span><span class="tag amber">部分掌握</span><span class="tag red">薄弱</span></div></div>');
+
+    h.push('<div class="card"><div class="card-head"><h2>本轮学习路径</h2><span class="small ' + (plan.feasible ? 'muted' : 'over-budget') + '">' +
+      (plan.feasible ? '在时间预算内' : '超出时间预算') + '</span></div>');
+    h.push('<div class="progress ' + (plan.feasible ? 'green' : 'amber') + '" style="margin-bottom:14px"><i style="width:' +
+      Math.min(100, plan.totalMinutes / Math.max(1, plan.budgetMinutes) * 100).toFixed(0) + '%"></i></div>');
+    h.push('<div class="step-list">');
+    plan.steps.forEach(function (s, i) {
+      var done = state.completed.indexOf(s.id) !== -1;
+      h.push('<div class="step ' + (i === 0 ? 'active' : '') + ' ' + (done ? 'done' : '') + '">' +
+        '<div class="step-num">' + (i + 1) + '</div>' +
+        '<div><div class="step-name">' + esc(s.name) + ' ' + tagFor(s.pL) + '</div>' +
+        '<div class="step-reason">' + esc(s.reason) + ' · 优先级 ' + s.score.toFixed(2) + '</div></div>' +
+        '<div class="step-meta">' + s.minutes + ' min<br><span class="muted">累计 ' + (s.cumMinutes / 60).toFixed(1) + 'h</span>' +
+        (s.overBudget ? '<br><span class="over-budget">超预算</span>' : '') + '</div></div>');
+    });
+    h.push('</div>');
+    if (plan.skipped.length) {
+      h.push('<div class="divider"></div><h3>跳过（避免重复学习）</h3><div class="row">' +
+        plan.skipped.map(function (s) { return '<span class="tag green">' + esc(s.name) + ' ' + s.pL.toFixed(2) + '</span>'; }).join('') + '</div>');
+    }
+    h.push('</div>');
+
+    h.push('<div class="card"><div class="card-head"><h2>知识断层检测</h2><span class="small muted">' + (plan.gaps.length ? '需要干预' : '未发现') + '</span></div>');
+    if (!plan.gaps.length) h.push('<div class="empty"><b>没有检测到断层</b>依赖关系与掌握度一致。</div>');
+    else {
+      h.push('<div class="stack">');
+      plan.gaps.forEach(function (g) {
+        h.push('<div class="insight ' + (g.type === 'pseudo-mastery' ? 'risk' : 'warn') + '"><b>' +
+          (g.type === 'pseudo-mastery' ? '伪掌握' : '前置阻塞') + '</b> · ' + esc(g.message) + '</div>');
+      });
+      h.push('</div>');
+    }
+    h.push('</div>');
+    h.push('<button class="btn primary" data-action="goto" data-stage="learn">开始按路径学习 →</button>');
+    main.innerHTML = h.join('');
+  }
+
+  /* ---------------- 学习与验证 ---------------- */
+
+  function ensureActive() {
+    if (activeLearnId && D.getNode(activeLearnId)) return;
+    var plan = state.plan;
+    var candidates = plan && plan.steps.length ? plan.steps.map(function (s) { return s.id; }) : D.knowledgePoints.map(function (n) { return n.id; });
+    activeLearnId = candidates.filter(function (id) { return state.completed.indexOf(id) === -1; })[0] || candidates[0];
+  }
+
+  function renderLearn() {
+    if (!state.plan) Engine.recomputePlan(state);
+    ensureActive();
+    var node = D.getNode(activeLearnId);
+    var m = Engine.decayedMastery(state, Date.now());
+    var order = state.plan.steps.map(function (s) { return s.id; });
+    var h = [];
+    h.push('<div class="page-head"><div class="eyebrow">Step 03 · Learn & Verify</div><h1>学完即验证，验证后重规划</h1>' +
+      '<p class="lead">阅读带引用的材料后，用编程、解释或实操任务验证。验证结果立刻更新 Bayesian 知识状态，并重新计算后续路径。</p></div>');
+    h.push('<div class="split">');
+    h.push('<div class="card tight"><div class="section-label">路径节点</div><div class="pick-list">');
+    order.forEach(function (id, i) {
+      var n = D.getNode(id);
+      var done = state.completed.indexOf(id) !== -1;
+      h.push('<button class="pick ' + (id === activeLearnId ? 'active' : '') + '" data-action="pick-node" data-id="' + id + '">' +
+        '<span class="step-num">' + (i + 1) + '</span><span style="flex:1">' + esc(n.short) + '</span>' +
+        '<span class="pick-bar"><i style="width:' + ((m[id] || 0) * 100).toFixed(0) + '%;background:' + colorFor(m[id] || 0) + '"></i></span>' +
+        (done ? '<span class="tag green">✓</span>' : '') + '</button>');
+    });
+    h.push('</div><div class="divider"></div><button class="btn sm" data-action="goto" data-stage="path">查看完整路径</button></div>');
+
+    h.push('<div>');
+    h.push('<div class="card"><div class="card-head"><div><h2 style="margin-bottom:2px">' + esc(node.name) + '</h2>' +
+      '<span class="small muted">依赖：' + (node.deps.length ? esc(node.deps.map(function (d) { return D.getNode(d).short; }).join('、')) : '无') +
+      ' · 预计 ' + node.minutes + ' 分钟</span></div>' + tagFor(m[node.id] || 0) + '</div>' +
+      '<p class="lead">' + esc(node.desc) + '</p><div class="divider"></div>' +
+      '<h3>学习目标</h3><ul class="obj-list">' + node.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>');
+    node.materials.forEach(function (mat) {
+      h.push('<div class="divider"></div><h3>' + esc(mat.title) + '</h3><div class="material">' + esc(mat.content) + '</div>' +
+        '<div class="cite-list">' + mat.citations.map(function (c, i) {
+          return '<a class="cite" href="' + esc(c.url) + '" target="_blank" rel="noopener">[' + (i + 1) + '] ' + esc(c.label) + ' ↗</a>';
+        }).join('') + '</div>');
+    });
+
+    var aiMat = state.aiMaterials && state.aiMaterials[node.id];
+    if (aiMat && aiMat.content) {
+      h.push('<div class="divider"></div><h3>个性化讲解 <span class="tag purple">AI 生成</span></h3>' +
+        '<div class="ai-material">' + esc(aiMat.content) + '</div>');
+      if (aiMat.sources && aiMat.sources.length) {
+        h.push('<div class="cite-list">' + aiMat.sources.map(function (s) {
+          return '<span class="cite">' + esc(s.label) + (s.note ? ' · ' + esc(s.note) : '') + '</span>';
+        }).join('') + '</div>');
+      }
+      if (aiMat.note) h.push('<div class="small muted">' + esc(aiMat.note) + '</div>');
+    }
+    h.push('<div class="divider"></div><div class="row"><button class="btn sm" data-action="generate-material">' +
+      (aiMat ? '重新生成讲解' : '生成个性化讲解') + '</button>' +
+      '<span class="small muted" id="aiServiceHint">' +
+      (AI && AI.isReady() ? 'DeepSeek 代理已就绪' : '需启动本地 AI 代理') + '</span></div>' +
+      '<div id="aiMaterialBox"></div>');
+    h.push('<div class="divider"></div><h3>追问材料 · 检索问答</h3>' +
+      '<div class="row"><input class="ai-input" id="ragQuestion" placeholder="针对本节点提问，例如：为什么前置薄弱会卡住路径？">' +
+      '<button class="btn sm" data-action="rag-ask">提问</button></div><div id="ragAnswerBox"></div>');
+    h.push('</div>');
+
+    var task = node.verify[0];
+    h.push('<div class="card"><div class="card-head"><h2>验证任务 · ' + esc(task.title) + '</h2><span class="tag purple">' +
+      (task.type === 'code' ? '编程任务' : task.type === 'explain' ? '解释题' : '实际操作') + '</span></div>' +
+      '<p class="small muted" style="margin-top:-4px">' + esc(task.prompt) + '</p>');
+    if (task.type === 'code') {
+      var code = draft.code[task.id] == null ? task.starter : draft.code[task.id];
+      h.push('<textarea class="editor" id="codeEditor" spellcheck="false">' + esc(code) + '</textarea>');
+      h.push('<div class="row" style="margin-top:10px"><button class="btn sm" data-action="run-code">运行测试</button>' +
+        '<button class="btn sm primary" data-action="submit-code">提交验证</button>' +
+        '<span class="small muted">测试通过后方可提交；沙箱为原型级隔离执行环境。</span></div>');
+      h.push('<div id="testOutput"></div>');
+    } else if (task.type === 'explain') {
+      var txt = draft.explain[task.id] || '';
+      h.push('<textarea class="textarea" id="explainEditor" placeholder="用自己的话回答...">' + esc(txt) + '</textarea>');
+      h.push('<div class="divider"></div><h3>评分量规（' + (AI && AI.isReady() ? 'AI 语义评分' : '关键词覆盖 ≥60% 通过') + '）</h3>');
+      task.rubric.forEach(function (r) {
+        var hit = txt.toLowerCase().indexOf(r.keyword.toLowerCase()) !== -1;
+        h.push('<div class="rubric-row"><span>' + esc(r.hint) + '</span><span class="score-pill ' + (hit ? 'hit' : '') + '">' +
+          (hit ? '已覆盖' : '未覆盖') + ' ×' + r.weight + '</span></div>');
+      });
+      h.push('<div class="row" style="margin-top:10px"><button class="btn sm primary" id="btnSubmitExplain" data-action="submit-explain">提交验证</button></div><div id="aiFeedback"></div>');
+    } else {
+      var checked = draft.practical[task.id] || [];
+      h.push('<div class="check-list">');
+      task.checklist.forEach(function (c, i) {
+        h.push('<label class="check ' + (checked.indexOf(i) !== -1 ? 'checked' : '') + '"><input type="checkbox" data-practical="' + i + '" ' +
+          (checked.indexOf(i) !== -1 ? 'checked' : '') + '><span>' + esc(c.text) + '</span></label>');
+      });
+      h.push('</div><div class="row" style="margin-top:10px"><button class="btn sm primary" data-action="submit-practical">提交验证</button>' +
+        '<span class="small muted" id="practicalCount">' + checked.length + '/' + task.checklist.length + ' 已完成</span></div>');
+    }
+    h.push('<div id="verifyResult"></div></div>');
+
+    if (state.completed.indexOf(node.id) !== -1) {
+      var nextId = order.filter(function (id) { return state.completed.indexOf(id) === -1; })[0];
+      if (nextId) h.push('<button class="btn primary" data-action="pick-node" data-id="' + nextId + '">下一推荐：' + esc(D.getNode(nextId).short) + ' →</button>');
+      else h.push('<div class="result-box ok">本路径全部节点已通过验证。可进入间隔复习检验长期保持率。</div>');
+    }
+    h.push('</div></div>');
+    main.innerHTML = h.join('');
+  }
+
+  /* ---------------- 沙箱执行 ---------------- */
+
+  function runSandbox(code, entry, tests, cb) {
+    var iframe = document.getElementById('sandbox');
+    var token = ++sandboxToken;
+    function done(results) {
+      if (sandboxHandler) { window.removeEventListener('message', sandboxHandler); sandboxHandler = null; }
+      cb(results);
+    }
+    sandboxHandler = function (e) {
+      if (!e.data || e.data.type !== 'RESULT' || e.data.token !== token) return;
+      done(e.data.results);
+    };
+    window.addEventListener('message', sandboxHandler);
+    var runner = '<!DOCTYPE html><html><body><!-- token-' + token + ' --><script>' +
+      'window.addEventListener("message",function(e){var d=e.data||{};if(d.type!=="RUN")return;' +
+      'var results=[];try{var factory=new Function(d.code+"\\n;return "+d.entry+";");var fn=factory();' +
+      'if(typeof fn!=="function")throw new Error("入口不是函数");' +
+      'for(var i=0;i<d.tests.length;i++){var t=d.tests[i];try{var got=fn.apply(null,t.input);' +
+      'results.push({name:t.name,passed:JSON.stringify(got)===JSON.stringify(t.expected),got:got,expected:t.expected});}' +
+      'catch(err){results.push({name:t.name,passed:false,error:String(err)});}}}' +
+      'catch(err){results.push({name:"编译/定义失败",passed:false,error:String(err)});}' +
+      'parent.postMessage({type:"RESULT",token:d.token,results:results},"*");});' +
+      '<\/script></body></html>';
+    iframe.onload = function () {
+      iframe.contentWindow.postMessage({ type: 'RUN', code: code, entry: entry, tests: tests, token: token }, '*');
+    };
+    iframe.srcdoc = runner;
+    setTimeout(function () {
+      if (sandboxHandler) done([{ name: '执行超时', passed: false, error: '代码运行超过 2.5 秒，可能存在死循环' }]);
+    }, 2500);
+  }
+
+  function renderTestOutput(results) {
+    var box = document.getElementById('testOutput');
+    if (!box || !results) return;
+    var allPass = results.every(function (r) { return r.passed; });
+    var h = ['<div class="result-box ' + (allPass ? 'ok' : 'no') + '" style="margin-top:10px"><b>' +
+      (allPass ? '全部测试通过' : '测试未通过') + '</b> (' + results.filter(function (r) { return r.passed; }).length + '/' + results.length + ')'];
+    results.forEach(function (r) {
+      h.push('<div class="test-row"><span>' + esc(r.name) + '</span><span class="' + (r.passed ? 'pass' : 'fail') + '">' +
+        (r.passed ? 'PASS' : 'FAIL' + (r.error ? ' · ' + esc(r.error) : '')) + '</span></div>');
+    });
+    h.push('</div>');
+    box.innerHTML = h.join('');
+    return allPass;
+  }
+
+  /* ---------------- 复习 ---------------- */
+
+  function renderReview() {
+    var m = Engine.decayedMastery(state, Date.now());
+    var queue = Scheduler.buildReviewQueue(state.reviews, m, Date.now(), 8);
+    var wrong = Scheduler.wrongBook(state.reviews, D.knowledgePoints);
+    var h = [];
+    h.push('<div class="page-head"><div class="eyebrow">Step 04 · Spaced Repetition</div><h1>把错题变成长期记忆</h1>' +
+      '<p class="lead">复习间隔由 SM-2 变体计算，并按当前掌握度调节：掌握度低时缩短间隔，答错则重置。风险分综合考虑遗忘曲线、薄弱度和错题次数。</p></div>');
+    h.push('<div class="stat-grid">' +
+      '<div class="stat"><div class="stat-label">待复习</div><div class="stat-value">' + queue.filter(function (q) { return q.due; }).length + '</div><div class="stat-note">已到期节点</div></div>' +
+      '<div class="stat"><div class="stat-label">错题节点</div><div class="stat-value">' + wrong.length + '</div><div class="stat-note">至少一次答错</div></div>' +
+      '<div class="stat"><div class="stat-label">平均保持概率</div><div class="stat-value">' +
+      (queue.length ? pct(queue.reduce(function (s, q) { return s + q.retention; }, 0) / queue.length) : '—') + '</div><div class="stat-note">半衰期模型估计</div></div>' +
+      '</div>');
+    h.push('<div class="card"><div class="card-head"><h2>复习队列</h2><span class="small muted">按到期与风险排序</span></div>');
+    if (!queue.length) h.push('<div class="empty"><b>暂无复习记录</b>完成验证后会自动生成复习计划。</div>');
+    queue.forEach(function (q) {
+      var n = D.getNode(q.id);
+      h.push('<div class="review-card"><div class="spread"><div><b>' + esc(n ? n.name : q.id) + '</b> ' + tagFor(q.mastery) +
+        '</div><span class="small muted">间隔 ' + q.record.intervalDays + ' 天 · ' + (q.due ? '已到期 ' + q.overdueDays.toFixed(1) + ' 天' : '未到期') + '</span></div>' +
+        '<div class="risk-meter"><i style="width:' + (q.risk * 100).toFixed(0) + '%"></i></div>' +
+        '<div class="spread" style="margin-top:9px"><span class="small muted">复习风险 ' + pct(q.risk) + ' · 保持概率 ' + pct(q.retention) + '</span>' +
+        '<span class="row"><button class="btn sm" data-action="review" data-id="' + q.id + '" data-correct="0">没记住</button>' +
+        '<button class="btn sm primary" data-action="review" data-id="' + q.id + '" data-correct="1">记得</button></span></div></div>');
+    });
+    h.push('</div>');
+    h.push('<div class="card"><div class="card-head"><h2>错题本</h2><span class="small muted">长期保留，不因掌握度上升而删除</span></div>');
+    if (!wrong.length) h.push('<div class="empty">暂无错题记录。</div>');
+    else h.push('<table class="table"><thead><tr><th>知识点</th><th>答错次数</th><th>下次复习</th></tr></thead><tbody>' +
+      wrong.map(function (w) {
+        return '<tr><td>' + esc(w.name) + '</td><td class="num">' + w.wrongCount + ' 次 / ' + w.lapses + ' 次重置</td><td>' +
+          new Date(w.dueAt).toLocaleDateString('zh-CN') + '</td></tr>';
+      }).join('') + '</tbody></table>');
+    h.push('</div>');
+    h.push('<div class="card"><div class="card-head"><h2>BKT 参数拟合</h2>' +
+      '<button class="btn sm" data-action="fit">用当前观测拟合</button></div>');
+    if (!state.fitted) h.push('<p class="small muted">至少需要两个知识点各 2 次以上观测。拟合使用坐标上升最小化对数损失。</p>');
+    else {
+      h.push('<p class="small muted">观测样本 ' + state.fitted.observations + ' 条，拟合后对数损失 <b>' + state.fitted.logLoss.toFixed(4) + '</b>。</p>');
+      h.push('<table class="table"><thead><tr><th>参数</th><th>默认值</th><th>拟合值</th></tr></thead><tbody>' +
+        ['pInit', 'pTrans', 'pSlip', 'pGuess', 'pForget'].map(function (k) {
+          return '<tr><td class="mono">' + k + '</td><td class="num">' + D.defaults.bkt[k].toFixed(3) +
+            '</td><td class="num">' + state.fitted.params[k].toFixed(3) + '</td></tr>';
+        }).join('') + '</tbody></table>');
+    }
+    h.push('</div>');
+    main.innerHTML = h.join('');
+  }
+
+  /* ---------------- 评估 ---------------- */
+
+  function renderEval() {
+    var report = Engine.getReport(state);
+    var mp = report.masteryPrediction;
+    var h = [];
+    h.push('<div class="page-head"><div class="eyebrow">Step 05 · Evaluation</div><h1>学习效果自动评估</h1>' +
+      '<p class="lead">五个指标对应研究问题：掌握度预测是否可信、任务是否真的通过、时间是否可控、是否避免了重复学习、知识是否保持。</p></div>');
+    h.push('<div class="notice">当前为原型内演示数据。预测准确率需要足够样本才稳定，正式实验建议每个知识点至少 10 次观测、并保留独立测试集。</div>');
+    h.push('<div class="metric-grid">' +
+      metric('掌握度预测准确率', Metrics.formatPercent(mp.accuracy), mp.samples + ' 条观测预测') +
+      metric('预测 AUC', Metrics.formatNumber(mp.auc, 3), '区分答对与答错的排序能力') +
+      metric('对数损失 LogLoss', Metrics.formatNumber(mp.logLoss, 3), '越小越好；Brier ' + Metrics.formatNumber(mp.brierScore, 3)) +
+      metric('任务通过率', Metrics.formatPercent(report.taskPassRate), report.sampleSize.attempts + ' 次验证尝试') +
+      metric('实际学习时间', report.learningTime.actualMinutes + ' min', '计划 ' + report.learningTime.plannedMinutes + ' min · 偏差 ' +
+        (report.learningTime.deviation == null ? '—' : pct(report.learningTime.deviation))) +
+      metric('重复学习比例', Metrics.formatPercent(report.repetition.ratio), report.repetition.repeatedNodes + ' / ' + report.repetition.uniqueNodes + ' 个节点被重复') +
+      metric('知识保持率', Metrics.formatPercent(report.retention), report.sampleSize.reviews + ' 次间隔复习') +
+      '</div>');
+
+    h.push('<div class="card" style="margin-top:16px"><div class="card-head"><h2>知识点掌握明细</h2>' +
+      '<span class="small muted">掌握度按遗忘曲线折减后的当前值</span></div>');
+    var m = Engine.decayedMastery(state, Date.now());
+    h.push('<table class="table"><thead><tr><th>知识点</th><th>当前掌握度</th><th>观测次数</th><th>最近验证</th><th>下次复习</th></tr></thead><tbody>');
+    D.knowledgePoints.forEach(function (n) {
+      var hist = state.history[n.id] || [];
+      var last = hist.length ? hist[hist.length - 1] : null;
+      h.push('<tr><td>' + esc(n.name) + '</td><td class="num">' + (m[n.id] || 0).toFixed(3) + ' ' + tagFor(m[n.id] || 0) + '</td>' +
+        '<td class="num">' + hist.length + '</td><td>' + (last ? (last.correct ? '通过' : '未通过') + ' · ' + esc(last.type) : '—') + '</td>' +
+        '<td>' + (state.reviews[n.id] && state.reviews[n.id].dueAt ? new Date(state.reviews[n.id].dueAt).toLocaleDateString('zh-CN') : '—') + '</td></tr>');
+    });
+    h.push('</tbody></table></div>');
+    h.push('<div class="row"><button class="btn" data-action="goto" data-stage="review">去做间隔复习</button>' +
+      '<button class="btn" data-action="export">下载 JSON 报告</button></div>');
+    main.innerHTML = h.join('');
+  }
+
+  function metric(name, value, desc) {
+    return '<div class="metric"><div class="metric-name">' + esc(name) + '</div><div class="metric-value">' + esc(value) +
+      '</div><div class="metric-desc">' + esc(desc) + '</div></div>';
+  }
+
+  /* ---------------- 事件 ---------------- */
+
+  function exportReport() {
+    var payload = { exportedAt: new Date().toISOString(), goal: '两天内掌握 Agent 开发',
+      deadlineHours: state.deadlineHours, bktParams: state.bktParams, mastery: Engine.decayedMastery(state, Date.now()),
+      plan: state.plan, attempts: state.attempts, predictions: state.predictions, reviews: state.reviews,
+      report: Engine.getReport(state) };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'skillpath-report-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function handleAction(action, elm) {
+    var id = elm.getAttribute('data-id');
+    if (action === 'goto') return setStage(elm.getAttribute('data-stage'));
+    if (action === 'logout') return logout();
+    if (action === 'save-goal') {
+      var title = document.getElementById('settingGoalTitle').value.trim();
+      var hours = Math.max(2, Math.min(720, Number(document.getElementById('settingDeadline').value) || 48));
+      state.goalTitle = title || '两天内掌握 Agent 开发';
+      state.deadlineHours = hours;
+      document.getElementById('deadlineHours').value = hours;
+      Engine.recomputePlan(state);
+      persist(); renderSettings();
+      return;
+    }
+    if (action === 'save-profile') {
+      var name = document.getElementById('settingName').value.trim();
+      var updated = Auth.updateProfile(currentUser.id, { name: name });
+      if (updated) {
+        currentUser = updated;
+        document.getElementById('userName').textContent = updated.name;
+        document.getElementById('userAvatar').textContent = updated.name.slice(0, 1);
+        persist(); renderSettings();
+      }
+      return;
+    }
+    if (action === 'clear-progress') {
+      if (!confirm('将清除当前账号的全部诊断、验证与复习记录。确定继续？')) return;
+      state = Engine.reset(null, Auth.stateKey(currentUser));
+      activeLearnId = null; lastTestResults = null;
+      draft = { code: {}, practical: {}, explain: {} };
+      Engine.save(state, null, Auth.stateKey(currentUser));
+      return setStage('home');
+    }
+    if (action === 'finish-diagnostic') {
+      Engine.recomputePlan(state);
+      return setStage('path');
+    }
+    if (action === 'demo-seed') {
+      var seed = { 'python-api': 0.92, 'llm-core': 0.90, 'prompting': 0.88, rag: 0.90,
+        memory: 0.30, 'tool-calling': 0.35, 'agent-loop': 0.18, mcp: 0.12,
+        'eval-observability': 0.10, 'safety-guardrails': 0.08, 'multi-agent': 0.05 };
+      var now = Date.now();
+      D.knowledgePoints.forEach(function (n) {
+        var p = seed[n.id] || 0.1;
+        state.mastery[n.id] = p;
+        state.lastSeen[n.id] = now;
+        state.diagnostic[n.id] = { choice: p >= D.defaults.masteryThreshold ? n.diagnostic[0].answer : (n.diagnostic[0].answer + 1) % n.diagnostic[0].options.length, correct: p >= D.defaults.masteryThreshold, time: now };
+        state.history[n.id] = [];
+      });
+      state.attempts = [];
+      state.predictions = [];
+      state.completed = [];
+      state.reviews = {};
+      state.sessions = [];
+      activeLearnId = null;
+      Engine.recomputePlan(state);
+      persist();
+      return setStage('path');
+    }
+    if (action === 'diagnostic-submit') {
+      var card = elm.closest('.q-card');
+      var chosen = card.querySelector('input[type=radio]:checked');
+      if (!chosen) { alert('请先选择一个答案'); return; }
+      var res = Engine.submitDiagnostic(state, id, Number(chosen.value), Date.now());
+      persist(); renderDiagnostic();
+      if (!res.correct) {
+        var box = card.querySelector('.q-feedback');
+        if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      return;
+    }
+    if (action === 'graph-node' || action === 'pick-node') {
+      if (activeLearnId !== id) lastTestResults = null;
+      activeLearnId = id;
+      Engine.startNode(state, id, Date.now());
+      return setStage('learn');
+    }
+    if (action === 'run-code') {
+      var node = D.getNode(activeLearnId);
+      var task = node.verify[0];
+      var code = document.getElementById('codeEditor').value;
+      draft.code[task.id] = code;
+      lastTestResults = null;
+      document.getElementById('testOutput').innerHTML = '<div class="small muted">测试中…</div>';
+      runSandbox(code, task.entry, task.tests, function (results) {
+        lastTestResults = results;
+        renderTestOutput(results);
+      });
+      return;
+    }
+    if (action === 'submit-code') {
+      var node2 = D.getNode(activeLearnId);
+      var task2 = node2.verify[0];
+      var before = state.mastery[node2.id] || 0;
+      var passed = !!(lastTestResults && lastTestResults.every(function (r) { return r.passed; }));
+      var res2 = Engine.submitVerification(state, node2.id, { passed: passed, type: 'code', taskId: task2.id }, Date.now());
+      persist(); renderLearn();
+      document.getElementById('verifyResult').innerHTML = '<div class="result-box ' + (passed ? 'ok' : 'no') + '"><b>' +
+        (passed ? '验证通过' : '验证未通过') + '</b> · 掌握度 ' + before.toFixed(2) + ' → ' + res2.pL.toFixed(2) +
+        '。路径已根据最新知识状态重算。</div>';
+      return;
+    }
+    if (action === 'submit-explain') {
+      var node3 = D.getNode(activeLearnId);
+      var task3 = node3.verify[0];
+      var text = document.getElementById('explainEditor').value;
+      draft.explain[task3.id] = text;
+      var totalW = task3.rubric.reduce(function (s, r) { return s + r.weight; }, 0);
+      var hitW = task3.rubric.reduce(function (s, r) {
+        return s + (text.toLowerCase().indexOf(r.keyword.toLowerCase()) !== -1 ? r.weight : 0);
+      }, 0);
+      var localRatio = totalW ? hitW / totalW : 0;
+      var localResult = { source: 'local', score: localRatio, passed: localRatio >= 0.6, feedback: '' };
+      var before3 = state.mastery[node3.id] || 0;
+
+      function finishExplain(result) {
+        var ratio = Math.max(0, Math.min(1, Number(result.score) || 0));
+        var pass = !!result.passed;
+        var detail = { coverage: ratio, source: result.source || 'local' };
+        if (result.feedback) detail.feedback = result.feedback;
+        var res3 = Engine.submitVerification(state, node3.id, {
+          passed: pass, type: 'explain', taskId: task3.id, detail: detail
+        }, Date.now());
+        persist(); renderLearn();
+        var box = document.getElementById('verifyResult');
+        if (!box) return;
+        var label = (result.source === 'ai' ? 'AI 语义评分 ' : '量规覆盖 ') + pct(ratio);
+        var html = '<div class="result-box ' + (pass ? 'ok' : 'no') + '"><b>' + label + '</b> · ' +
+          (pass ? '验证通过' : '未达 60% 通过线') + ' · 掌握度 ' + before3.toFixed(2) + ' → ' + res3.pL.toFixed(2) + '</div>';
+        if (result.feedback) html += '<div class="ai-feedback"><b>AI 反馈：</b>' + esc(result.feedback) + '</div>';
+        box.innerHTML = html;
+      }
+
+      if (AI && AI.isReady()) {
+        var btn = document.getElementById('btnSubmitExplain');
+        if (btn) { btn.disabled = true; btn.textContent = 'AI 评分中…'; }
+        var fb = document.getElementById('aiFeedback');
+        if (fb) fb.textContent = '正在按量规进行语义评分…';
+        AI.scoreExplain({
+          prompt: task3.prompt, rubric: task3.rubric, answer: text,
+          nodeId: node3.id, taskId: task3.id
+        }).then(function (r) {
+          finishExplain(r && typeof r.score === 'number' ? {
+            source: 'ai', score: r.score,
+            passed: typeof r.passed === 'boolean' ? r.passed : r.score >= 0.6,
+            feedback: r.feedback || ''
+          } : localResult);
+        }, function () { finishExplain(localResult); });
+      } else {
+        finishExplain(localResult);
+      }
+      return;
+    }
+    if (action === 'submit-practical') {
+      var node4 = D.getNode(activeLearnId);
+      var task4 = node4.verify[0];
+      var checked = draft.practical[task4.id] || [];
+      var pass4 = checked.length === task4.checklist.length;
+      var before4 = state.mastery[node4.id] || 0;
+      var res4 = Engine.submitVerification(state, node4.id, { passed: pass4, type: 'practical', taskId: task4.id }, Date.now());
+      persist(); renderLearn();
+      document.getElementById('verifyResult').innerHTML = '<div class="result-box ' + (pass4 ? 'ok' : 'no') + '"><b>' +
+        (pass4 ? '实操清单已完成' : '清单未完成（' + checked.length + '/' + task4.checklist.length + '）') +
+        '</b> · 掌握度 ' + before4.toFixed(2) + ' → ' + res4.pL.toFixed(2) + '</div>';
+      return;
+    }
+    if (action === 'generate-material') {
+      if (!AI || !AI.isReady()) {
+        var hint = document.getElementById('aiServiceHint');
+        if (hint) hint.textContent = '未连接：请启动 node server/index.js 并配置 Key';
+        return;
+      }
+      var node5 = D.getNode(activeLearnId);
+      var mm = Engine.decayedMastery(state, Date.now());
+      var weak = node5.deps.filter(function (d) {
+        return (mm[d] || 0) < D.defaults.masteryThreshold;
+      }).map(function (d) { return D.getNode(d).short; });
+      var box5 = document.getElementById('aiMaterialBox');
+      if (box5) box5.innerHTML = '<div class="small muted">正在生成个性化讲解…</div>';
+      AI.generateMaterial({
+        node: { id: node5.id, name: node5.name, desc: node5.desc, objectives: node5.objectives },
+        mastery: mm[node5.id] || 0,
+        weakDeps: weak
+      }).then(function (r) {
+        if (!r || !r.content) {
+          if (box5) box5.innerHTML = '<div class="small muted">生成失败，请检查代理服务后重试。</div>';
+          return;
+        }
+        state.aiMaterials = state.aiMaterials || {};
+        state.aiMaterials[node5.id] = r;
+        persist(); renderLearn();
+      });
+      return;
+    }
+    if (action === 'rag-ask') {
+      var answerBox = document.getElementById('ragAnswerBox');
+      if (!AI || !AI.isReady()) {
+        if (answerBox) answerBox.innerHTML = '<div class="small muted">未连接本地 AI 代理，检索问答不可用。</div>';
+        return;
+      }
+      var question = document.getElementById('ragQuestion').value.trim();
+      if (!question) return;
+      if (answerBox) answerBox.innerHTML = '<div class="small muted">正在检索资料并生成回答…</div>';
+      AI.ragQuery({ question: question, nodeId: activeLearnId, topK: 3 }).then(function (r) {
+        if (!answerBox) return;
+        if (!r || !r.answer) {
+          answerBox.innerHTML = '<div class="small muted">检索失败，请稍后重试。</div>';
+          return;
+        }
+        var html = '<div class="ai-material">' + esc(r.answer) + '</div>';
+        if (r.sources && r.sources.length) {
+          html += '<div class="cite-list">' + r.sources.map(function (s) {
+            return '<a class="cite" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + ' ↗</a>';
+          }).join('') + '</div>';
+        }
+        answerBox.innerHTML = html;
+      });
+      return;
+    }
+    if (action === 'save-ai-endpoint') {
+      var ep = document.getElementById('aiEndpoint').value.trim();
+      AI.setEndpoint(ep);
+      AI.check(true).then(updateAiStatus);
+      return;
+    }
+    if (action === 'review') {
+      var correct = elm.getAttribute('data-correct') === '1';
+      var r = Engine.submitReview(state, id, correct, Date.now());
+      persist(); renderReview();
+      var box = document.querySelector('.review-card [data-id="' + id + '"]');
+      if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
+    if (action === 'fit') {
+      var f = Engine.fitParameters(state);
+      if (!f) alert('观测样本不足：至少需要两个知识点各 2 次以上观测。');
+      persist(); renderReview();
+      return;
+    }
+    if (action === 'export') return exportReport();
+  }
+
+  function bind() {
+    document.getElementById('navList').addEventListener('click', function (e) {
+      var b = e.target.closest('.nav-item');
+      if (b) setStage(b.getAttribute('data-stage'));
+    });
+    main.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-action]');
+      if (t) handleAction(t.getAttribute('data-action'), t);
+    });
+    main.addEventListener('change', function (e) {
+      var cb = e.target;
+      if (cb.hasAttribute && cb.hasAttribute('data-practical')) {
+        var task = D.getNode(activeLearnId).verify[0];
+        var list = draft.practical[task.id] || (draft.practical[task.id] = []);
+        var i = Number(cb.getAttribute('data-practical'));
+        if (cb.checked && list.indexOf(i) === -1) list.push(i);
+        if (!cb.checked) list = draft.practical[task.id] = list.filter(function (x) { return x !== i; });
+        cb.closest('.check').classList.toggle('checked', cb.checked);
+        var note = document.getElementById('practicalCount');
+        if (note) note.textContent = list.length + '/' + task.checklist.length + ' 已完成';
+      }
+    });
+
+    var menu = document.getElementById('userMenu');
+    document.getElementById('userChip').addEventListener('click', function (e) {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden;
+    });
+    menu.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-action]');
+      if (!b) return;
+      menu.hidden = true;
+      handleAction(b.getAttribute('data-action'), b);
+    });
+    document.addEventListener('click', function (e) {
+      if (!menu.hidden && !e.target.closest('.user-area')) menu.hidden = true;
+    });
+
+    ['btnLandingLogin', 'btnLandingStart', 'btnLandingStart2', 'btnLandingStart3'].forEach(function (id) {
+      document.getElementById(id).addEventListener('click', function () {
+        setAuthMode(currentUser ? 'login' : 'register');
+        showRoute('auth');
+      });
+    });
+    ['btnLandingDemo', 'btnLandingDemo2'].forEach(function (id) {
+      document.getElementById(id).addEventListener('click', enterDemo);
+    });
+    document.getElementById('btnAuthBack').addEventListener('click', function () { showRoute('landing'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.auth-tab'), function (b) {
+      b.addEventListener('click', function () { setAuthMode(b.getAttribute('data-auth-mode')); });
+    });
+    document.getElementById('authForm').addEventListener('submit', function (e) { e.preventDefault(); submitAuth(); });
+    document.getElementById('btnAuthDemo').addEventListener('click', enterDemo);
+    ['authEmail', 'authPassword', 'authName', 'authPassword2'].forEach(function (id) {
+      document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitAuth(); } });
+    });
+
+    var dl = document.getElementById('deadlineHours');
+    dl.value = state.deadlineHours;
+    dl.addEventListener('change', function () {
+      var v = Math.max(2, Math.min(720, Number(dl.value) || 48));
+      state.deadlineHours = v; dl.value = v;
+      Engine.recomputePlan(state); persist(); render();
+    });
+    document.getElementById('btnReplan').addEventListener('click', function () {
+      Engine.recomputePlan(state); persist(); render();
+    });
+    document.getElementById('btnExport').addEventListener('click', exportReport);
+  }
+
+  bind();
+  if (currentUser) {
+    document.getElementById('userAvatar').textContent = (currentUser.name || '学').slice(0, 1);
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('landingView').hidden = true;
+    document.getElementById('appShell').hidden = false;
+    if (!state.plan) Engine.recomputePlan(state);
+  }
+  render();
+  if (currentUser && AI) AI.check().then(updateAiStatus);
+})();
+
+</script>
+</body>
+</html>

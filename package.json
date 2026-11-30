@@ -1,0 +1,10 @@
+{
+  "name": "skillpath-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adaptive learning and knowledge assessment agent",
+  "scripts": {
+    "test": "node tests/run.js && node tests/server-smoke.js",
+    "build:standalone": "node tools/build-standalone.js"
+  }
+}

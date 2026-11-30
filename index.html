@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillPath · 自适应学习与知识掌握评估</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ============ 产品首页 ============ -->
+<section id="landingView" class="landing">
+  <header class="landing-nav">
+    <div class="landing-brand">
+      <div class="brand-mark">S</div>
+      <div><div class="brand-title">SkillPath</div><div class="brand-sub">Learn what you don't know</div></div>
+    </div>
+    <nav class="landing-links">
+      <a href="#features">产品能力</a>
+      <a href="#how">工作原理</a>
+      <a href="#research">研究基础</a>
+    </nav>
+    <div class="landing-actions">
+      <button class="btn ghost" id="btnLandingLogin">登录</button>
+      <button class="btn primary" id="btnLandingStart">免费开始</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">自适应学习 · 知识追踪 · 动态规划</div>
+      <h1>别再按固定计划学习。<br><span>先搞清楚你真正缺什么。</span></h1>
+      <p class="hero-lead">给 SkillPath 一个目标，比如「两天内学会 Agent 开发」。它先诊断你的真实掌握度，再沿知识依赖图生成只属于你的路径——已会的不重复，薄弱的前置先补齐。</p>
+      <div class="hero-cta">
+        <button class="btn lg primary" id="btnLandingDemo">用演示账号体验 →</button>
+        <button class="btn lg" id="btnLandingStart2">创建我的账号</button>
+      </div>
+      <div class="hero-note"><span class="status-dot"></span> 无需信用卡 · 11 个知识点 · 5 分钟走完完整闭环</div>
+    </div>
+    <div class="hero-visual">
+      <div class="mock-window">
+        <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">今日学习路径</span></div>
+        <div class="mock-body">
+          <div class="mock-row"><span class="mock-tag green">跳过</span><span>Python 与 API 调用</span><span class="mock-p">0.92</span></div>
+          <div class="mock-row"><span class="mock-tag green">跳过</span><span>LLM 核心概念</span><span class="mock-p">0.90</span></div>
+          <div class="mock-row active"><span class="mock-tag red">待补</span><span>工具调用与 Function Calling</span><span class="mock-p">0.35</span></div>
+          <div class="mock-row"><span class="mock-tag amber">排队</span><span>Agent 循环：ReAct</span><span class="mock-p">0.18</span></div>
+          <div class="mock-divider"></div>
+          <div class="mock-foot"><div><small>预计时长</small><b>6.4h / 48h</b></div><div><small>知识断层</small><b class="mock-alert">1 处</b></div><div><small>重复学习</small><b>0 节点</b></div></div>
+        </div>
+      </div>
+      <div class="mock-float">路径已根据验证结果重算</div>
+    </div>
+  </div>
+
+  <section class="landing-section" id="features">
+    <div class="section-heading"><div class="eyebrow">WHY SKILLPATH</div><h2>不是更聪明的题库，是更诚实的学习系统</h2><p>每个决定都有依据，每次调整都可追溯。</p></div>
+    <div class="feat-grid">
+      <div class="feat"><div class="feat-icon">◎</div><h3>诊断先行</h3><p>不假设你从零开始。每题诊断更新贝叶斯掌握度，答错也不是简单记一笔。</p></div>
+      <div class="feat"><div class="feat-icon">⌘</div><h3>依赖图驱动</h3><p>知识是网不是线。前置薄弱的节点不会被解锁，避免靠猜测蒙混过关。</p></div>
+      <div class="feat"><div class="feat-icon">↻</div><h3>验证后重规划</h3><p>编程任务、解释题、实操清单三种验证。结果回灌知识状态，路径立刻重算。</p></div>
+      <div class="feat"><div class="feat-icon">◷</div><h3>长期记忆</h3><p>错题长期保留，间隔按掌握度调节。七天后再测，看知识是否真的留下。</p></div>
+      <div class="feat"><div class="feat-icon">❝</div><h3>可信引用</h3><p>学习材料附公开权威来源，答案中的每个关键事实都应能定位到原文。</p></div>
+      <div class="feat"><div class="feat-icon">▤</div><h3>五维评估</h3><p>预测准确率、通过率、学习时间、重复比例、保持率——拒绝单一指标自欺。</p></div>
+    </div>
+  </section>
+
+  <section class="landing-section alt" id="how">
+    <div class="section-heading"><div class="eyebrow">HOW IT WORKS</div><h2>四步，走完一次自适应学习</h2><p>路径是知识状态的函数，而不是一份打印出来的日程表。</p></div>
+    <div class="flow-grid">
+      <div class="flow-step"><span>01</span><h3>设定目标</h3><p>告诉系统你要在什么时间内掌握什么，例如两天内的 Agent 开发。</p></div>
+      <div class="flow-step"><span>02</span><h3>诊断测量</h3><p>每个知识点一道诊断题，估计初始掌握度，识别已会与薄弱区域。</p></div>
+      <div class="flow-step"><span>03</span><h3>按路径学习</h3><p>只学该学的：跳过已掌握，优先解锁高价值，前置薄弱先补齐。</p></div>
+      <div class="flow-step"><span>04</span><h3>验证与复习</h3><p>做任务、看反馈、更新状态、重算路径，再用间隔复习守住长期保持。</p></div>
+    </div>
+  </section>
+
+  <section class="landing-section" id="research">
+    <div class="research-grid">
+      <div>
+        <div class="eyebrow">RESEARCH QUESTION</div>
+        <h2>如何用知识追踪与 Agent 动态规划，减少固定路径造成的重复学习与知识断层？</h2>
+        <p>我们用贝叶斯知识追踪建模掌握度，用知识依赖图约束路径，用验证事件持续回灌状态，并在对照实验中检验它是否真的比固定计划更省时、更扎实。</p>
+        <a href="#how" class="text-link">查看工作原理 →</a>
+      </div>
+      <div class="research-metrics">
+        <div><b>5</b><span>评估指标</span></div><div><b>11</b><span>知识节点</span></div>
+        <div><b>3</b><span>验证类型</span></div><div><b>48h</b><span>默认目标周期</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-cta">
+    <h2>你的时间，不该花在已经会的东西上。</h2>
+    <p>登录后可保存进度、隔离个人数据，随时从上次的位置继续。</p>
+    <div class="hero-cta"><button class="btn lg primary" id="btnLandingDemo2">立即体验</button><button class="btn lg" id="btnLandingStart3">注册账号</button></div>
+  </section>
+
+  <footer class="landing-footer"><span>SkillPath · 自适应学习与知识掌握评估 Agent</span><span>原型演示 · 数据仅保存在本机浏览器</span></footer>
+</section>
+
+<!-- ============ 登录 / 注册 ============ -->
+<section id="authView" class="auth-view" hidden>
+  <div class="auth-top">
+    <button class="btn ghost" id="btnAuthBack">← 返回首页</button>
+    <div class="landing-brand"><div class="brand-mark">S</div><div class="brand-title">SkillPath</div></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-head"><h1 id="authTitle">欢迎回来</h1><p id="authSubtitle">登录后继续你的学习路径</p></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-mode="login">登录</button>
+      <button class="auth-tab" data-auth-mode="register">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="form-field" id="fieldName" hidden><label>昵称</label><input id="authName" type="text" placeholder="怎么称呼你" autocomplete="name"></div>
+      <div class="form-field"><label>邮箱</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="form-field"><label>密码</label><input id="authPassword" type="password" placeholder="至少 6 位" autocomplete="current-password"></div>
+      <div class="form-field" id="fieldPassword2" hidden><label>确认密码</label><input id="authPassword2" type="password" placeholder="再输一次" autocomplete="new-password"></div>
+      <div id="authError" class="auth-error" hidden></div>
+      <button class="btn primary lg block" type="submit" id="btnAuthSubmit">登录</button>
+    </form>
+    <div class="auth-divider"><span>或者</span></div>
+    <button class="btn block lg" id="btnAuthDemo">一键体验演示账号</button>
+    <p class="auth-note">原型说明：账户与学习数据仅保存在本机浏览器，密码使用非加密散列，请勿用于真实业务。</p>
+  </div>
+</section>
+
+<!-- ============ 应用主体 ============ -->
+<div id="appShell" hidden>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div><div class="brand-title">SkillPath</div><div class="brand-sub">自适应学习 · 知识追踪 · 动态规划</div></div>
+      </div>
+      <div class="topbar-right">
+        <label class="deadline-control"><span>目标周期</span><input id="deadlineHours" type="number" min="2" max="720" value="48"><span>小时</span></label>
+        <button class="btn ghost" id="btnReplan">重新规划</button>
+        <button class="btn ghost" id="btnExport">导出报告</button>
+        <div class="user-area">
+          <button class="user-chip" id="userChip"><span class="avatar" id="userAvatar">学</span><span id="userName">学习者</span><span class="chev">▾</span></button>
+          <div class="user-menu" id="userMenu" hidden>
+            <button data-action="goto" data-stage="home">学习总览</button>
+            <button data-action="goto" data-stage="settings">账号与设置</button>
+            <button class="danger" data-action="logout">退出登录</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar">
+        <div class="goal-card">
+          <div class="goal-label">当前目标</div>
+          <div class="goal-title" id="goalTitle">两天内掌握 Agent 开发</div>
+          <div class="goal-meta" id="goalMeta">—</div>
+        </div>
+        <div class="nav-list" id="navList">
+          <button class="nav-item" data-stage="home"><span class="nav-num">⌂</span><span>学习总览</span><span class="nav-dot" id="dotHome"></span></button>
+          <button class="nav-item" data-stage="diagnostic"><span class="nav-num">1</span><span>诊断测试</span><span class="nav-dot" id="dotDiagnostic"></span></button>
+          <button class="nav-item" data-stage="path"><span class="nav-num">2</span><span>知识图谱与路径</span><span class="nav-dot" id="dotPath"></span></button>
+          <button class="nav-item" data-stage="learn"><span class="nav-num">3</span><span>学习与验证</span><span class="nav-dot" id="dotLearn"></span></button>
+          <button class="nav-item" data-stage="review"><span class="nav-num">4</span><span>间隔复习</span><span class="nav-dot" id="dotReview"></span></button>
+          <button class="nav-item" data-stage="eval"><span class="nav-num">5</span><span>效果评估</span><span class="nav-dot" id="dotEval"></span></button>
+          <button class="nav-item" data-stage="settings"><span class="nav-num">⚙</span><span>账号与设置</span><span class="nav-dot" id="dotSettings"></span></button>
+        </div>
+        <div class="sidebar-section">
+          <div class="section-label">掌握度总览</div>
+          <div id="miniMastery" class="mini-mastery"></div>
+        </div>
+        <div class="sidebar-footer"><span class="status-dot"></span><span id="saveStatus">本地已保存</span></div>
+      </nav>
+
+      <main id="main" class="main"></main>
+
+      <aside class="aside" id="aside">
+        <div class="aside-block"><div class="section-label">动态提示</div><div id="insights" class="insights"></div></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<iframe id="sandbox" class="sandbox" sandbox="allow-scripts" title="code sandbox"></iframe>
+
+<script src="src/data.js"></script>
+<script src="src/bkt.js"></script>
+<script src="src/planner.js"></script>
+<script src="src/scheduler.js"></script>
+<script src="src/metrics.js"></script>
+<script src="src/auth.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

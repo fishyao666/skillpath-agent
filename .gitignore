@@ -1,0 +1,12 @@
+.env.local
+.env
+.env.*.local
+.workbuddy/
+node_modules/
+*.log
+__pycache__/
+.pytest_cache/
+.cache/
+dist/
+coverage/
+*.tmp
